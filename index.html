@@ -713,10 +713,10 @@ footer{
   if (!timeNode || !dateNode) return;
   function updateClock() {
     const now = new Date();
-    timeNode.textContent = new Intl.DateTimeFormat('fa-IR', {
+    timeNode.textContent = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
       hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
     }).format(now);
-    const parts = new Intl.DateTimeFormat('fa-IR', {
+    const parts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     }).formatToParts(now);
     const values = {};
@@ -734,7 +734,7 @@ footer{
         } else {
           const daysLeft = Math.ceil(diff / 86400000);
           const title = window.nextCommitteeCeremony.title || 'اولین مراسم';
-          const when = new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(target);
+          const when = new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(target);
           countdownNode.textContent = (daysLeft <= 1 ? 'امروز' : new Intl.NumberFormat('fa-IR').format(daysLeft) + ' روز مانده') + ' تا ' + title + '؛ ' + when;
         }
       }
