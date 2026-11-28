@@ -797,7 +797,7 @@ header,nav,main,footer,section,.container,.quick-access,
           const daysLeft = Math.ceil(diff / 86400000);
           const title = window.nextCommitteeCeremony.title || 'اولین مراسم';
           const when = new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(target);
-          countdownNode.textContent = (daysLeft <= 1 ? 'امروز' : new Intl.NumberFormat('fa-IR').format(daysLeft) + ' روز مانده') + ' تا ' + title + '؛ ' + when;
+          countdownNode.textContent = (daysLeft <= 1 ? 'امروز مراسم' : new Intl.NumberFormat('fa-IR').format(daysLeft) + ' روز تا مراسم') + ' «' + title + '»؛ ' + when;
         }
       }
     }
