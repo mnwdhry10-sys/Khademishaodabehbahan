@@ -772,6 +772,7 @@ header,nav,main,footer,section,.container,.quick-access,
   const timeNode = document.getElementById('clock-time');
   const dateNode = document.getElementById('clock-date');
   const countdownNode = document.getElementById('event-countdown');
+  let ceremonyLoadError = false;
   if (!timeNode || !dateNode) return;
   function updateClock() {
     const now = new Date();
@@ -786,7 +787,9 @@ header,nav,main,footer,section,.container,.quick-access,
     dateNode.textContent = values.weekday + ' ' + values.day + ' ' + values.month + ' ' + values.year;
 
     if (countdownNode) {
-      if (!window.nextCommitteeCeremony) {
+      if (ceremonyLoadError && !window.nextCommitteeCeremony) {
+        countdownNode.textContent = 'دریافت اطلاعات مراسم با مشکل روبه‌رو شد؛ لطفاً بعداً دوباره تلاش کنید.';
+      } else if (!window.nextCommitteeCeremony) {
         countdownNode.textContent = 'فعلاً مراسمی تعیین نشده است';
       } else {
         const target = new Date(window.nextCommitteeCeremony.event_date);
@@ -804,19 +807,26 @@ header,nav,main,footer,section,.container,.quick-access,
   }
   async function loadNextCeremony(){
     try {
-      const response=await fetch('https://ntmhxnzvetexesrkplyx.supabase.co/rest/v1/site_content?select=title,event_date&kind=eq.event&published=eq.true&event_date=not.is.null&limit=200',{
-        headers:{apikey:'sb_publishable_jSrsYpC4WBiuNBI0wAWoBQ_c0xzT37B'}
+      const response=await fetch('https://ntmhxnzvetexesrkplyx.supabase.co/rest/v1/site_content?select=title,event_date&kind=eq.event&published=eq.true&event_date=not.is.null&order=event_date.asc&limit=500',{
+        method:'GET',
+        cache:'no-store',
+        headers:{
+          apikey:'sb_publishable_jSrsYpC4WBiuNBI0wAWoBQ_c0xzT37B',
+          Authorization:'Bearer sb_publishable_jSrsYpC4WBiuNBI0wAWoBQ_c0xzT37B',
+          Accept:'application/json'
+        }
       });
-      if(!response.ok)throw new Error('دریافت فهرست مراسم ناموفق بود.');
+      if(!response.ok)throw new Error('HTTP '+response.status+'؛ دریافت فهرست مراسم ناموفق بود.');
       const data=await response.json();
       const now=Date.now();
       const upcoming=(data||[]).map(item=>({...item,parsedDate:new Date(item.event_date)}))
         .filter(item=>Number.isFinite(item.parsedDate.getTime())&&item.parsedDate.getTime()>now)
         .sort((a,b)=>a.parsedDate-b.parsedDate);
       window.nextCommitteeCeremony=upcoming.length?upcoming[0]:null;
+      ceremonyLoadError=false;
     } catch(error) {
       console.error('دریافت مراسم آینده ناموفق بود:',error);
-      window.nextCommitteeCeremony=null;
+      ceremonyLoadError=true;
     }
     updateClock();
   }
