@@ -745,29 +745,38 @@ header,nav,main,footer,section,.container,.quick-access,
 
   let current = 0;
 
-  // دریافت ۱۰۰ آیه همراه با متن عربی و ترجمه فارسی از QuranEnc
+  // دریافت و اعتبارسنجی ۱۰۰ آیه مستقل از فهرست اطلاعات نسخه ترجمه
   async function loadHundredQuranVerses() {
     try {
-      const [baqaraResponse, alImranResponse, translationsResponse] = await Promise.all([
-        fetch('https://quranenc.com/api/v1/translation/sura/persian_ih/2'),
-        fetch('https://quranenc.com/api/v1/translation/sura/persian_ih/3'),
-        fetch('https://quranenc.com/api/v1/translations/list/fa?localization=fa')
+      const responses = await Promise.all([
+        fetch('https://quranenc.com/api/v1/translation/sura/persian_ih/2', { cache: 'no-store' }),
+        fetch('https://quranenc.com/api/v1/translation/sura/persian_ih/3', { cache: 'no-store' })
       ]);
-      if (!baqaraResponse.ok || !alImranResponse.ok) throw new Error('Quran text request failed');
-      const [baqaraData, alImranData] = await Promise.all([
-        baqaraResponse.json(), alImranResponse.json()
-      ]);
-      const translationList = translationsResponse.ok ? await translationsResponse.json() : {};
-      const translationInfo = (translationList.translations || []).find(item => item.key === 'persian_ih');
-      const translationVersion = translationInfo && translationInfo.version ? translationInfo.version : 'persian_ih';
+      if (!responses[0].ok || !responses[1].ok) throw new Error('دریافت متن سوره‌ها ناموفق بود');
+      const data = await Promise.all([responses[0].json(), responses[1].json()]);
+      const baqara = Array.isArray(data[0].result) ? data[0].result : [];
+      const alImran = Array.isArray(data[1].result) ? data[1].result : [];
       const selected = [
-        ...(baqaraData.result || []).filter(item => Number(item.aya) >= 153 && Number(item.aya) <= 184),
-        ...(alImranData.result || []).filter(item => Number(item.aya) >= 133 && Number(item.aya) <= 200)
+        ...baqara.filter(item => Number(item.aya) >= 153 && Number(item.aya) <= 184),
+        ...alImran.filter(item => Number(item.aya) >= 133 && Number(item.aya) <= 200)
       ];
-      if (selected.length !== 100) throw new Error('Expected 100 verses, received ' + selected.length);
+      if (selected.length !== 100 || selected.some(item => !item.arabic_text || !item.translation)) {
+        throw new Error('مجموعه دریافتی کامل نیست؛ تعداد آیات: ' + selected.length);
+      }
+      let translationVersion = 'persian_ih';
+      try {
+        const versionResponse = await fetch('https://quranenc.com/api/v1/translations/list/fa?localization=fa', { cache: 'no-store' });
+        if (versionResponse.ok) {
+          const versionData = await versionResponse.json();
+          const info = (versionData.translations || []).find(item => item.key === 'persian_ih');
+          if (info && info.version) translationVersion = info.version;
+        }
+      } catch (versionError) {
+        console.warn('نسخه ترجمه دریافت نشد؛ ادامه با ترجمه معتبر دریافتی.', versionError);
+      }
       verses = selected.map(item => ({
         text: item.arabic_text,
-        translation: String(item.translation || '').replace(/<[^>]*>/g, '').trim() +
+        translation: String(item.translation).replace(/<[^>]*>/g, '').trim() +
           ' — سوره ' + (Number(item.sura) === 2 ? 'بقره' : 'آل‌عمران') +
           '، آیه ' + new Intl.NumberFormat('fa-IR').format(Number(item.aya)) +
           ' | ترجمه: QuranEnc، نسخه ' + translationVersion
@@ -775,10 +784,10 @@ header,nav,main,footer,section,.container,.quick-access,
       current = 0;
       verseNode.textContent = verses[0].text;
       translationNode.textContent = verses[0].translation;
-      numberNode.textContent = 'آیه ۱ از ۱۰۰';
+      numberNode.textContent = 'آیه ۱ از ' + new Intl.NumberFormat('fa-IR').format(verses.length);
     } catch (error) {
       console.error('بارگذاری مجموعه ۱۰۰ آیه ناموفق بود:', error);
-      // در صورت قطع اینترنت، آیات ذخیره‌شده فعلی همچنان نمایش داده می‌شوند.
+      numberNode.textContent = 'بارگذاری ۱۰۰ آیه انجام نشد؛ اتصال اینترنت را بررسی کنید';
     }
   }
   loadHundredQuranVerses();
