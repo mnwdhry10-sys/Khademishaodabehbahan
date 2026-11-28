@@ -742,8 +742,11 @@ footer{
   }
   async function loadNextCeremony(){
     try {
-      const {data,error}=await db.from('site_content').select('title,event_date').eq('kind','event').eq('published',true).not('event_date','is',null).limit(200);
-      if(error)throw error;
+      const response=await fetch('https://ntmhxnzvetexesrkplyx.supabase.co/rest/v1/site_content?select=title,event_date&kind=eq.event&published=eq.true&event_date=not.is.null&limit=200',{
+        headers:{apikey:'sb_publishable_jSrsYpC4WBiuNBI0wAWoBQ_c0xzT37B'}
+      });
+      if(!response.ok)throw new Error('دریافت فهرست مراسم ناموفق بود.');
+      const data=await response.json();
       const now=Date.now();
       const upcoming=(data||[]).map(item=>({...item,parsedDate:new Date(item.event_date)}))
         .filter(item=>Number.isFinite(item.parsedDate.getTime())&&item.parsedDate.getTime()>now)
