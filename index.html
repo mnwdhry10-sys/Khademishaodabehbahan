@@ -345,6 +345,104 @@ nav a:hover,nav a:focus{background:var(--gold);color:#103b2a}
 #shohada .card{border-bottom-color:#789b70}
 footer a{color:#ead79e!important}
 
+
+
+/* تکمیل تم سبز زمردی و طلایی */
+:root{
+ --primary:#123f2d;
+ --primary-light:#1b5b40;
+ --gold:#c9a85e;
+ --cream:#f7f8f3;
+ --cream-deep:#eaf0e8;
+ --text:#24372d;
+ --muted:#68786e;
+}
+body{
+ background:var(--cream);
+ color:var(--text);
+ font-family:Tahoma,Arial,sans-serif;
+}
+header{
+ background:linear-gradient(135deg,#0c3022 0%,#155239 58%,#216748 100%);
+ padding:26px 14px 22px;
+ border-bottom:4px solid var(--gold);
+}
+.logo{
+ border:3px solid var(--gold);
+ box-shadow:0 0 0 6px rgba(201,168,94,.13),0 8px 22px rgba(0,0,0,.18);
+}
+header h1{letter-spacing:0;font-weight:800}
+header p{color:#eee3c7}
+nav{
+ background:rgba(14,59,40,.98);
+ backdrop-filter:blur(10px);
+ border-bottom:1px solid rgba(201,168,94,.6);
+}
+nav a{
+ border:1px solid rgba(229,211,164,.45);
+ border-radius:9px;
+ transition:background .2s ease,transform .2s ease;
+}
+nav a:hover,nav a:focus-visible{
+ background:var(--gold);
+ color:#103523;
+ transform:translateY(-1px);
+}
+.hero{
+ background:
+ linear-gradient(115deg,rgba(8,39,26,.91),rgba(22,91,58,.76)),
+ url('https://www.ghabeshgh.ir/data/0002/20/15493874477344.jpg') center/cover no-repeat;
+ border-bottom:4px solid var(--gold);
+}
+.hero a{
+ background:linear-gradient(135deg,#d8bd7c,#b99449);
+ color:#153a29;
+ border:1px solid rgba(255,255,255,.35);
+ border-radius:9px;
+}
+.container{max-width:1180px}
+.section-title{
+ color:var(--primary);
+ border-right:5px solid var(--gold);
+ padding-right:14px;
+}
+.card{
+ border:1px solid #e2e9df;
+ border-bottom:3px solid var(--gold);
+ border-radius:15px;
+ box-shadow:0 7px 22px rgba(18,63,45,.065);
+}
+.card h3,.card .news-title{color:var(--primary)}
+.card p{color:#536258}
+.about{
+ background:linear-gradient(135deg,#e8f0e7,#f8f9f4);
+ border:1px solid #d7e3d5;
+ border-radius:15px;
+}
+.quick-access a{
+ border:1px solid #dce7dc;
+ border-radius:14px;
+}
+.quick-icon{background:#e5efe5;color:#1d6444}
+.daily-verse{
+ background:linear-gradient(120deg,#eaf1e5,#fffdf7);
+ border-color:#cbdcc7;
+}
+.memorial-quote{
+ background:linear-gradient(135deg,#0d3827,#1e6445);
+ border-color:var(--gold);
+}
+footer{
+ background:linear-gradient(135deg,#0c3022,#1b5b40);
+ border-top:4px solid var(--gold);
+}
+@media(max-width:600px){
+ header{padding:20px 12px 17px}
+ .logo{width:96px;height:96px}
+ nav{gap:6px;padding:9px 6px}
+ nav a{font-size:13px;padding:6px 9px}
+ .card{border-radius:12px}
+}
 </style>
 </head>
 
