@@ -443,6 +443,68 @@ footer{
  nav a{font-size:13px;padding:6px 9px}
  .card{border-radius:12px}
 }
+
+
+/* اصلاح نمایش در موبایل و جلوگیری از بیرون‌زدگی افقی */
+html,body{
+ width:100%;
+ max-width:100%;
+ min-width:0;
+ overflow-x:clip;
+}
+body{position:relative}
+*,*::before,*::after{min-width:0}
+img,video,iframe,table{
+ max-width:100%;
+}
+header,nav,main,footer,section,.container,.quick-access,
+.daily-verse,.memorial-quote,#managed-banners{
+ box-sizing:border-box;
+ max-width:100%;
+}
+.container{
+ width:100%;
+ margin-left:auto;
+ margin-right:auto;
+}
+#managed-banners{
+ width:100%;
+}
+@media(max-width:760px){
+ header,nav,body>section,body>div{
+  max-width:100%;
+ }
+ nav{
+  width:100%;
+  justify-content:center;
+  overflow-x:hidden;
+ }
+ nav a{
+  max-width:100%;
+  white-space:normal;
+  text-align:center;
+ }
+ .quick-access{
+  width:100%;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+ .daily-verse,.memorial-quote{
+  width:calc(100% - 26px);
+  margin-left:auto;
+  margin-right:auto;
+ }
+ .section-title{
+  display:block;
+  width:fit-content;
+  max-width:100%;
+  overflow-wrap:anywhere;
+ }
+ .card,.about{
+  min-width:0;
+  overflow-wrap:anywhere;
+ }
+}
+
 </style>
 </head>
 
