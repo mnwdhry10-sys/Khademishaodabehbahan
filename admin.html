@@ -19,7 +19,21 @@
 <section id="dashboard" class="hidden">
 <div class="panel"><div class="row"><div><strong id="who"></strong><div class="muted">مدیریت محتوای سایت</div></div><div style="text-align:left"><button id="logout" class="secondary">خروج</button></div></div></div>
 <div class="tabs" id="tabs">
-<button data-kind="news" class="active">اخبار</button><button data-kind="event">مناسبت‌ها</button><button data-kind="shohada">معرفی شهدا</button><button data-kind="gallery">گزارش تصویری</button><button data-kind="donation">اطلاعیه واریز نذورات</button><button data-kind="feedback">پیام‌های مردمی</button><button data-kind="banners">مدیریت بنرها</button><button data-kind="seo">آمار گوگل</button>
+<button data-kind="news" class="active">اخبار</button><button data-kind="event">مناسبت‌ها</button><button data-kind="ceremonies">ثبت مراسم</button><button data-kind="shohada">معرفی شهدا</button><button data-kind="gallery">گزارش تصویری</button><button data-kind="donation">اطلاعیه واریز نذورات</button><button data-kind="feedback">پیام‌های مردمی</button><button data-kind="banners">مدیریت بنرها</button><button data-kind="seo">آمار گوگل</button>
+</div>
+<div id="ceremoniesPanel" class="panel hidden">
+<h2>ثبت مراسم و شمارش معکوس</h2>
+<p class="muted">مراسم را با تاریخ و ساعت دقیق ثبت کنید. نزدیک‌ترین مراسم آینده به‌صورت خودکار در بخش ساعت و تاریخ صفحه اصلی نمایش داده می‌شود.</p>
+<form id="ceremonyForm">
+<label>عنوان مراسم</label><input id="ceremonyTitle" required maxlength="180" placeholder="مثلاً مراسم هفتگی دعای توسل">
+<label>تاریخ و ساعت برگزاری</label><input id="ceremonyDateTime" type="datetime-local" required>
+<label>مکان برگزاری (اختیاری)</label><input id="ceremonyLocation" maxlength="180" placeholder="مثلاً گلزار شهدای بهبهان">
+<label>توضیحات (اختیاری)</label><textarea id="ceremonyDescription" maxlength="3000" placeholder="توضیحات مراسم"></textarea>
+<label><input id="ceremonyPublished" type="checkbox" checked style="width:auto"> نمایش مراسم در سایت</label><br>
+<button type="submit" id="ceremonySave">ثبت مراسم</button><button type="button" id="ceremonyClear" class="secondary">پاک کردن فرم</button>
+<div id="ceremonyStatus" class="status" role="status">تاریخ و ساعت مراسم را وارد کنید.</div>
+</form>
+<h3>مراسم‌های ثبت‌شده</h3><button type="button" id="refreshCeremonies" class="gold">به‌روزرسانی فهرست</button><div id="ceremonyList"></div>
 </div>
 <div id="seoPanel" class="panel hidden">
 <h2>آمار جست‌وجوی گوگل</h2>
@@ -179,7 +193,13 @@ $('bannerList').onclick=async e=>{
 };
 
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload();};
-$('tabs').onclick=async e=>{const b=e.target.closest('button[data-kind]');if(!b)return;kind=b.dataset.kind;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));const fb=kind==='feedback',bn=kind==='banners',seo=kind==='seo';$('seoPanel').classList.toggle('hidden',!seo);$('feedbackPanel').classList.toggle('hidden',!fb);$('bannersPanel').classList.toggle('hidden',!bn);$('contentPanel').classList.toggle('hidden',fb||bn||seo);if(fb)await loadFeedback();else if(bn)await loadBanners();else if(!seo){clearForm();await loadItems();}};
+$('tabs').onclick=async e=>{const b=e.target.closest('button[data-kind]');if(!b)return;kind=b.dataset.kind;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));const fb=kind==='feedback',bn=kind==='banners',seo=kind==='seo',cer=kind==='ceremonies';$('seoPanel').classList.toggle('hidden',!seo);$('feedbackPanel').classList.toggle('hidden',!fb);$('bannersPanel').classList.toggle('hidden',!bn);$('ceremoniesPanel').classList.toggle('hidden',!cer);$('contentPanel').classList.toggle('hidden',fb||bn||seo||cer);if(fb)await loadFeedback();else if(bn)await loadBanners();else if(cer)await loadCeremonies();else if(!seo){clearForm();await loadItems();}};
+function ceremonyDateLabel(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return value||'';return new Intl.DateTimeFormat('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);}
+async function loadCeremonies(){const {data,error}=await db.from('site_content').select('*').eq('kind','event').order('created_at',{ascending:false}).limit(200);if(error){$('ceremonyList').textContent='خطا در دریافت مراسم‌ها: '+error.message;return;}const rows=data||[];$('ceremonyList').innerHTML=rows.map(x=>'<article class="item"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body||'')+'</p><div class="muted">'+esc(ceremonyDateLabel(x.event_date))+' | '+esc(x.location||'بدون مکان')+' | '+(x.published?'منتشرشده':'پیش‌نویس')+'</div><button type="button" data-ceremony-delete="'+x.id+'">حذف</button></article>').join('')||'<p>هنوز مراسمی ثبت نشده است.</p>';}
+$('ceremonyForm').onsubmit=async e=>{e.preventDefault();const btn=$('ceremonySave');btn.disabled=true;status('ceremonyStatus','در حال ثبت مراسم...');try{const dateValue=$('ceremonyDateTime').value;if(!dateValue)throw new Error('تاریخ و ساعت را انتخاب کنید.');const payload={kind:'event',title:$('ceremonyTitle').value.trim(),body:$('ceremonyDescription').value.trim()||'اطلاعات این مراسم به‌زودی اعلام می‌شود.',event_date:dateValue,location:$('ceremonyLocation').value.trim()||null,organizer:null,image_url:null,published:$('ceremonyPublished').checked};const {error}=await db.from('site_content').insert(payload);if(error)throw error;$('ceremonyForm').reset();$('ceremonyPublished').checked=true;status('ceremonyStatus','مراسم با موفقیت ثبت شد. شمارش معکوس آن در صفحه اصلی به‌روزرسانی می‌شود.');await loadCeremonies();}catch(err){status('ceremonyStatus','ثبت مراسم انجام نشد: '+(err?.message||String(err)));}finally{btn.disabled=false;}};
+$('ceremonyClear').onclick=()=>{$('ceremonyForm').reset();$('ceremonyPublished').checked=true;status('ceremonyStatus','فرم پاک شد.');};
+$('refreshCeremonies').onclick=loadCeremonies;
+$('ceremonyList').onclick=async e=>{const b=e.target.closest('[data-ceremony-delete]');if(!b)return;if(!confirm('این مراسم حذف شود؟'))return;const {error}=await db.from('site_content').delete().eq('id',b.dataset.ceremonyDelete);status('ceremonyStatus',error?'حذف انجام نشد: '+error.message:'مراسم حذف شد.');await loadCeremonies();};
 function updateFieldsForKind(){const isShohada=kind==='shohada';$('dateLabel').textContent=isShohada?'تاریخ شهادت (اختیاری)':'تاریخ یا زمان برگزاری (اختیاری)';$('locationLabel').textContent=isShohada?'مکان شهادت (اختیاری)':'مکان (اختیاری)';$('eventDate').placeholder=isShohada?'مثلاً ۱۳ آبان ۱۳۶۱':'مثلاً چهارشنبه ۲۰ آبان';$('location').placeholder=isShohada?'مثلاً عین خوش':'محل برگزاری';$('organizerField').classList.toggle('hidden',isShohada);}
 function clearForm(){$('editor').reset();$('itemId').value='';$('published').checked=true;updateFieldsForKind();$('formTitle').textContent='افزودن '+labels[kind];status('editStatus','برای افزودن مطلب، فرم را تکمیل کنید.');}
 $('clearBtn').onclick=()=>{clearForm();$('imageFile').value='';$('imageStatus').textContent='';};
