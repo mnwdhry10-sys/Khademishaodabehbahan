@@ -724,21 +724,39 @@ footer{
     dateNode.textContent = values.weekday + ' ' + values.day + ' ' + values.month + ' ' + values.year;
 
     if (countdownNode) {
-      const eventDate = new Date(2026, 10, 11);
-      eventDate.setHours(0, 0, 0, 0);
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const daysLeft = Math.ceil((eventDate - today) / 86400000);
-      if (daysLeft > 1) {
-        countdownNode.textContent = new Intl.NumberFormat('fa-IR').format(daysLeft) + ' روز مانده تا اولین مراسم';
-      } else if (daysLeft === 1) {
-        countdownNode.textContent = 'فردا؛ آغاز اولین مراسم';
-      } else if (daysLeft === 0) {
-        countdownNode.textContent = 'امروز؛ آغاز اولین مراسم';
-      } else {
+      if (!window.nextCommitteeCeremony) {
         countdownNode.textContent = 'فعلاً مراسمی تعیین نشده است';
+      } else {
+        const target = new Date(window.nextCommitteeCeremony.event_date);
+        const diff = target.getTime() - now.getTime();
+        if (!Number.isFinite(target.getTime()) || diff <= 0) {
+          countdownNode.textContent = 'در انتظار به‌روزرسانی مراسم بعدی';
+        } else {
+          const daysLeft = Math.ceil(diff / 86400000);
+          const title = window.nextCommitteeCeremony.title || 'اولین مراسم';
+          const when = new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(target);
+          countdownNode.textContent = (daysLeft <= 1 ? 'امروز' : new Intl.NumberFormat('fa-IR').format(daysLeft) + ' روز مانده') + ' تا ' + title + '؛ ' + when;
+        }
       }
     }
   }
+  async function loadNextCeremony(){
+    try {
+      const {data,error}=await db.from('site_content').select('title,event_date').eq('kind','event').eq('published',true).not('event_date','is',null).limit(200);
+      if(error)throw error;
+      const now=Date.now();
+      const upcoming=(data||[]).map(item=>({...item,parsedDate:new Date(item.event_date)}))
+        .filter(item=>Number.isFinite(item.parsedDate.getTime())&&item.parsedDate.getTime()>now)
+        .sort((a,b)=>a.parsedDate-b.parsedDate);
+      window.nextCommitteeCeremony=upcoming.length?upcoming[0]:null;
+    } catch(error) {
+      console.error('دریافت مراسم آینده ناموفق بود:',error);
+      window.nextCommitteeCeremony=null;
+    }
+    updateClock();
+  }
+  loadNextCeremony();
+  setInterval(loadNextCeremony,60000);
   updateClock();
   setInterval(updateClock, 1000);
 })();
