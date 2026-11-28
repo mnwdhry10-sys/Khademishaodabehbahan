@@ -700,7 +700,7 @@ header,nav,main,footer,section,.container,.quick-access,
   const numberNode = document.getElementById('daily-verse-number');
   if (!verseNode || !translationNode || !numberNode) return;
 
-  const verses = [
+  let verses = [
     {
       text: 'وَلَا تَحْسَبَنَّ الَّذِينَ قُتِلُوا فِي سَبِيلِ اللَّهِ أَمْوَاتًا ۚ بَلْ أَحْيَاءٌ عِندَ رَبِّهِمْ يُرْزَقُونَ',
       translation: 'گمان مبر آنان که در راه خدا کشته شدند، مردگانند؛ بلکه زنده‌اند و نزد پروردگارشان روزی داده می‌شوند. — آل‌عمران، آیه ۱۶۹'
@@ -744,6 +744,45 @@ header,nav,main,footer,section,.container,.quick-access,
   ];
 
   let current = 0;
+
+  // دریافت ۱۰۰ آیه همراه با متن عربی و ترجمه فارسی از QuranEnc
+  async function loadHundredQuranVerses() {
+    try {
+      const [baqaraResponse, alImranResponse, translationsResponse] = await Promise.all([
+        fetch('https://quranenc.com/api/v1/translation/sura/persian_ih/2'),
+        fetch('https://quranenc.com/api/v1/translation/sura/persian_ih/3'),
+        fetch('https://quranenc.com/api/v1/translations/list/fa?localization=fa')
+      ]);
+      if (!baqaraResponse.ok || !alImranResponse.ok) throw new Error('Quran text request failed');
+      const [baqaraData, alImranData] = await Promise.all([
+        baqaraResponse.json(), alImranResponse.json()
+      ]);
+      const translationList = translationsResponse.ok ? await translationsResponse.json() : {};
+      const translationInfo = (translationList.translations || []).find(item => item.key === 'persian_ih');
+      const translationVersion = translationInfo && translationInfo.version ? translationInfo.version : 'persian_ih';
+      const selected = [
+        ...(baqaraData.result || []).filter(item => Number(item.aya) >= 153 && Number(item.aya) <= 184),
+        ...(alImranData.result || []).filter(item => Number(item.aya) >= 133 && Number(item.aya) <= 200)
+      ];
+      if (selected.length !== 100) throw new Error('Expected 100 verses, received ' + selected.length);
+      verses = selected.map(item => ({
+        text: item.arabic_text,
+        translation: String(item.translation || '').replace(/<[^>]*>/g, '').trim() +
+          ' — سوره ' + (Number(item.sura) === 2 ? 'بقره' : 'آل‌عمران') +
+          '، آیه ' + new Intl.NumberFormat('fa-IR').format(Number(item.aya)) +
+          ' | ترجمه: QuranEnc، نسخه ' + translationVersion
+      }));
+      current = 0;
+      verseNode.textContent = verses[0].text;
+      translationNode.textContent = verses[0].translation;
+      numberNode.textContent = 'آیه ۱ از ۱۰۰';
+    } catch (error) {
+      console.error('بارگذاری مجموعه ۱۰۰ آیه ناموفق بود:', error);
+      // در صورت قطع اینترنت، آیات ذخیره‌شده فعلی همچنان نمایش داده می‌شوند.
+    }
+  }
+  loadHundredQuranVerses();
+
   function showNextVerse() {
     verseNode.style.opacity = '0';
     translationNode.style.opacity = '0';
