@@ -648,7 +648,7 @@ footer a{color:#e8c879!important}
   <div style="font-size:13px;color:#8b6b35;font-weight:bold;margin-bottom:5px">کلام نور</div>
   <div class="verse" id="daily-verse-text" aria-live="polite">وَلَا تَحْسَبَنَّ الَّذِينَ قُتِلُوا فِي سَبِيلِ اللَّهِ أَمْوَاتًا</div>
   <div class="translation" id="daily-verse-translation">گمان مبر آنان که در راه خدا کشته شدند، مردگانند؛ بلکه زنده‌اند و نزد پروردگارشان روزی داده می‌شوند. — آل‌عمران، آیه ۱۶۹</div>
-  <div id="daily-verse-number" style="font-size:11px;color:#9a865c;margin-top:9px">آیه ۱ از ۵</div>
+  <div id="daily-verse-number" style="font-size:11px;color:#9a865c;margin-top:9px">در حال بارگذاری ۵۰ آیه مرتبط با شهدا...</div>
 </div>
 
 
@@ -831,52 +831,51 @@ footer a{color:#e8c879!important}
 
   let current = 0;
 
-  // دریافت و اعتبارسنجی ۱۰۰ آیه مستقل از فهرست اطلاعات نسخه ترجمه
-  async function loadHundredQuranVerses() {
+  // دریافت ۵۰ آیه مرتبط با مقام شهدا، صبر، ایثار و پاداش مؤمنان
+  async function loadFiftyMartyrVerses() {
+    const references = [
+      [2,154],[2,156],[2,157],[2,195],[2,207],[2,214],[2,216],[2,244],[2,251],
+      [3,139],[3,140],[3,142],[3,146],[3,157],[3,158],[3,169],[3,170],[3,171],[3,172],[3,173],[3,174],[3,200],
+      [4,69],[4,74],[4,95],[4,100],
+      [8,45],[8,46],[8,60],[8,65],
+      [9,20],[9,24],[9,38],[9,41],[9,52],[9,81],[9,88],[9,111],
+      [16,110],[22,58],[29,69],[33,23],[47,4],[47,7],[48,29],
+      [61,4],[61,10],[61,11],[61,12],[61,13]
+    ];
     try {
-      const responses = await Promise.all([
-        fetch('https://quranenc.com/api/v1/translation/sura/persian_ih/2', { cache: 'no-store' }),
-        fetch('https://quranenc.com/api/v1/translation/sura/persian_ih/3', { cache: 'no-store' })
-      ]);
-      if (!responses[0].ok || !responses[1].ok) throw new Error('دریافت متن سوره‌ها ناموفق بود');
-      const data = await Promise.all([responses[0].json(), responses[1].json()]);
-      const baqara = Array.isArray(data[0].result) ? data[0].result : [];
-      const alImran = Array.isArray(data[1].result) ? data[1].result : [];
-      const selected = [
-        ...baqara.filter(item => Number(item.aya) >= 153 && Number(item.aya) <= 184),
-        ...alImran.filter(item => Number(item.aya) >= 133 && Number(item.aya) <= 200)
-      ];
-      if (selected.length !== 100 || selected.some(item => !item.arabic_text || !item.translation)) {
-        throw new Error('مجموعه دریافتی کامل نیست؛ تعداد آیات: ' + selected.length);
-      }
-      let translationVersion = 'persian_ih';
-      try {
-        const versionResponse = await fetch('https://quranenc.com/api/v1/translations/list/fa?localization=fa', { cache: 'no-store' });
-        if (versionResponse.ok) {
-          const versionData = await versionResponse.json();
-          const info = (versionData.translations || []).find(item => item.key === 'persian_ih');
-          if (info && info.version) translationVersion = info.version;
-        }
-      } catch (versionError) {
-        console.warn('نسخه ترجمه دریافت نشد؛ ادامه با ترجمه معتبر دریافتی.', versionError);
+      const surahNumbers = [...new Set(references.map(ref => ref[0]))];
+      const responses = await Promise.all(surahNumbers.map(number =>
+        fetch('https://quranenc.com/api/v1/translation/sura/persian_ih/' + number, { cache: 'no-store' })
+      ));
+      if (responses.some(response => !response.ok)) throw new Error('دریافت متن بعضی سوره‌ها ناموفق بود');
+      const data = await Promise.all(responses.map(response => response.json()));
+      const byReference = new Map();
+      data.forEach((payload, index) => {
+        (Array.isArray(payload.result) ? payload.result : []).forEach(item => {
+          byReference.set(Number(item.sura) + ':' + Number(item.aya), item);
+        });
+      });
+      const selected = references.map(ref => byReference.get(ref[0] + ':' + ref[1]));
+      if (selected.length !== 50 || selected.some(item => !item || !item.arabic_text || !item.translation)) {
+        throw new Error('مجموعه آیات کامل دریافت نشد');
       }
       verses = selected.map(item => ({
         text: item.arabic_text,
         translation: String(item.translation).replace(/<[^>]*>/g, '').trim() +
-          ' — سوره ' + (Number(item.sura) === 2 ? 'بقره' : 'آل‌عمران') +
+          ' — سوره ' + new Intl.NumberFormat('fa-IR').format(Number(item.sura)) +
           '، آیه ' + new Intl.NumberFormat('fa-IR').format(Number(item.aya)) +
-          ' | ترجمه: QuranEnc، نسخه ' + translationVersion
+          ' | ترجمه: QuranEnc'
       }));
       current = 0;
       verseNode.textContent = verses[0].text;
       translationNode.textContent = verses[0].translation;
       numberNode.textContent = 'آیه ۱ از ' + new Intl.NumberFormat('fa-IR').format(verses.length);
     } catch (error) {
-      console.error('بارگذاری مجموعه ۱۰۰ آیه ناموفق بود:', error);
-      numberNode.textContent = 'بارگذاری ۱۰۰ آیه انجام نشد؛ اتصال اینترنت را بررسی کنید';
+      console.error('بارگذاری مجموعه ۵۰ آیه مرتبط با شهدا ناموفق بود:', error);
+      numberNode.textContent = 'بارگذاری ۵۰ آیه انجام نشد؛ اتصال اینترنت را بررسی کنید';
     }
   }
-  loadHundredQuranVerses();
+  loadFiftyMartyrVerses();
 
   function showNextVerse() {
     verseNode.style.opacity = '0';
