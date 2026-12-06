@@ -870,9 +870,10 @@ footer a{color:#e8c879!important}
       verseNode.textContent = verses[0].text;
       translationNode.textContent = verses[0].translation;
       numberNode.textContent = 'آیه ۱ از ' + new Intl.NumberFormat('fa-IR').format(verses.length);
+      if (!window.martyrVerseTimer) window.martyrVerseTimer = window.setInterval(showNextVerse, 12000);
     } catch (error) {
       console.error('بارگذاری مجموعه ۵۰ آیه مرتبط با شهدا ناموفق بود:', error);
-      numberNode.textContent = 'بارگذاری ۵۰ آیه انجام نشد؛ اتصال اینترنت را بررسی کنید';
+      numberNode.textContent = 'دریافت ۵۰ آیه ناموفق بود؛ لطفاً صفحه را تازه‌سازی کنید';
     }
   }
   loadFiftyMartyrVerses();
@@ -896,7 +897,7 @@ footer a{color:#e8c879!important}
   [verseNode, translationNode, numberNode].forEach(function (node) {
     node.style.transition = 'opacity .45s ease';
   });
-  window.setInterval(showNextVerse, 12000);
+  // چرخش آیات فقط پس از دریافت موفق هر ۵۰ آیه آغاز می‌شود.
 })();
 </script>
 
