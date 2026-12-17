@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khademin-admin-v1';
+const CACHE_NAME = 'khademin-admin-v2';
 const APP_SHELL = [
   './admin.html',
   './manifest.webmanifest',
