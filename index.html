@@ -6,7 +6,7 @@
 <link rel="icon" type="image/jpeg" href="images.jpg">
 <link rel="shortcut icon" type="image/jpeg" href="images.jpg">
 <link rel="apple-touch-icon" href="images.jpg">
-<meta name="theme-color" content="#174b35">
+<meta name="theme-color" content="#172B46">
 <title>کمیته خادم‌الشهداء بهبهان | اخبار و فعالیت‌های فرهنگی</title>
 <meta name="description" content="پایگاه رسمی خبری، فرهنگی و مذهبی کمیته خادم‌الشهداء شهرستان بهبهان؛ انتشار اخبار مراسم، برنامه‌های فرهنگی، مناسبت‌های مذهبی و معرفی شهدای بهبهان.">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -590,6 +590,193 @@ nav a:hover,nav a:focus-visible{
 #gallery .card{border-bottom-color:#77736d}
 footer{border-top:4px solid var(--gold)}
 footer a{color:#e8c879!important}
+
+
+
+/* تم مدرن خادم‌الشهداء: سرمه‌ای، فیروزه‌ای و طلایی */
+:root{
+ --primary:#172B46;
+ --primary-light:#254663;
+ --gold:#D6B66A;
+ --cream:#F4F7FA;
+ --cream-deep:#E8EFF4;
+ --text:#263746;
+ --muted:#667987;
+ --accent:#20A6A6;
+}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{
+ background:radial-gradient(ellipse at top,#f9fbfd 0%,#f1f5f8 65%,#edf2f6 100%);
+ color:var(--text);
+ line-height:2.05;
+}
+header{
+ background:linear-gradient(125deg,#14243B 0%,#203D5B 58%,#176A78 120%);
+ border-bottom:4px solid var(--gold);
+ padding:25px 14px 22px;
+ box-shadow:0 8px 26px rgba(20,43,68,.15);
+}
+.logo{
+ border:3px solid var(--gold);
+ box-shadow:0 0 0 6px rgba(214,182,106,.13),0 8px 22px rgba(0,0,0,.18);
+}
+header h1{font-weight:800;letter-spacing:0}
+header p{color:#dcebf0}
+nav{
+ background:rgba(23,43,70,.97);
+ border-bottom:2px solid var(--accent);
+ box-shadow:0 6px 20px rgba(23,43,70,.12);
+ backdrop-filter:blur(12px);
+ gap:8px;
+}
+nav a{
+ color:#f7fbff;
+ border:1px solid rgba(214,182,106,.42);
+ border-radius:999px;
+ padding:7px 14px;
+ transition:background .2s ease,color .2s ease,transform .2s ease;
+}
+nav a:hover,nav a:focus-visible{
+ background:var(--accent);
+ color:white;
+ border-color:var(--accent);
+ transform:translateY(-2px);
+}
+.hero{
+ background:
+ linear-gradient(115deg,rgba(17,35,57,.93),rgba(22,91,112,.78)),
+ url('https://www.ghabeshgh.ir/data/0002/20/15493874477344.jpg') center/cover no-repeat;
+ border-bottom:4px solid var(--accent);
+ padding:76px 18px 66px;
+}
+.hero h2{line-height:1.75;text-shadow:0 2px 12px rgba(0,0,0,.2)}
+.hero p{color:#e8f3f5;line-height:2.2}
+.hero a{
+ background:linear-gradient(135deg,#e1c77f,#c7a451);
+ color:#172B46;
+ border:1px solid rgba(255,255,255,.4);
+ border-radius:999px;
+ padding:11px 26px;
+ box-shadow:0 7px 20px rgba(0,0,0,.18);
+ transition:transform .2s ease,box-shadow .2s ease;
+}
+.hero a:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.container{max-width:1180px;padding-top:32px}
+section{scroll-margin-top:94px}
+.section-title{
+ color:var(--primary);
+ border:0;
+ border-right:5px solid var(--accent);
+ border-radius:0 8px 8px 0;
+ padding:4px 14px 4px 0;
+ font-weight:800;
+}
+.cards{gap:20px}
+.card{
+ background:rgba(255,255,255,.96);
+ border:1px solid #e1e9ef;
+ border-bottom:3px solid var(--accent);
+ border-radius:18px;
+ padding:21px;
+ box-shadow:0 8px 24px rgba(24,52,76,.065);
+ transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.card:hover{
+ transform:translateY(-3px);
+ box-shadow:0 13px 30px rgba(24,52,76,.11);
+ border-bottom-color:var(--gold);
+}
+.card h3,.card .news-title{color:var(--primary)}
+.card p{color:#526473}
+.card img{border-radius:12px}
+.about{
+ background:linear-gradient(135deg,#e8f0f5,#f8fafc);
+ border:1px solid #dce6ed;
+ border-radius:18px;
+ padding:24px;
+}
+.quick-access a{
+ color:var(--primary);
+ background:#fff;
+ border:1px solid #e0e9ef;
+ border-radius:16px;
+ box-shadow:0 7px 20px rgba(24,52,76,.055);
+ transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.quick-access a:hover{
+ border-color:var(--accent);
+ transform:translateY(-3px);
+ box-shadow:0 11px 25px rgba(24,52,76,.10);
+}
+.quick-icon{background:#e2f2f2;color:#168b91;border-radius:12px}
+.daily-verse{
+ background:linear-gradient(120deg,#e9f2f5,#fff);
+ border:1px solid #c9dfe4;
+ border-radius:18px;
+ color:#284457;
+ box-shadow:0 8px 22px rgba(24,52,76,.055);
+}
+.daily-verse .verse{color:#173b58}
+.memorial-quote{
+ background:linear-gradient(125deg,#172B46,#176A78);
+ border:2px solid var(--gold);
+ border-radius:18px;
+ box-shadow:0 10px 28px rgba(23,43,70,.16);
+}
+#live-clock{
+ background:rgba(18,42,66,.72)!important;
+ border-color:rgba(214,182,106,.9)!important;
+ backdrop-filter:blur(7px);
+}
+#martyr-search-card input{
+ border:1px solid #b8cbd7!important;
+ border-radius:12px!important;
+ outline-color:var(--accent);
+}
+#feedback-form input,#feedback-form select,#feedback-form textarea{
+ border:1px solid #c7d6df!important;
+ border-radius:12px!important;
+ background:#fff;
+}
+#feedback-submit{
+ background:linear-gradient(135deg,#1b8794,#176779)!important;
+ color:#fff!important;
+ border-radius:999px!important;
+ box-shadow:0 5px 14px rgba(23,103,121,.2);
+}
+#location .card>div{
+ background:linear-gradient(135deg,#e7f1f5,#f7fafb)!important;
+ border-color:#cbdde5!important;
+}
+#location .card>div p:first-child{color:#173b58!important}
+#location .card>div p:nth-child(2){color:#526b79!important}
+#location .card a{
+ background:linear-gradient(135deg,#1b8794,#176779)!important;
+ border-radius:999px!important;
+}
+#events .card{border-bottom-color:#20A6A6}
+#shohada .card{border-bottom-color:#D6B66A}
+#donations .card{border-bottom-color:#1b8794}
+#gallery .card{border-bottom-color:#668ba3}
+footer{
+ background:linear-gradient(125deg,#14243B,#203D5B 65%,#176A78);
+ border-top:4px solid var(--gold);
+}
+footer a{color:#f0d58f!important}
+@media(max-width:760px){
+ header{padding:20px 12px 18px}
+ .logo{width:96px;height:96px}
+ nav{gap:6px;padding:9px 6px}
+ nav a{font-size:13px;padding:6px 10px}
+ .hero{padding:52px 15px}
+ .container{padding:23px 13px}
+ .card{padding:17px;border-radius:14px}
+ .quick-access{gap:10px}
+ .section-title{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
 
 </style>
 </head>
