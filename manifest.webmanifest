@@ -1,0 +1,21 @@
+{
+  "id": "/Khademishaodabehbahan/admin.html",
+  "name": "پنل مدیریت خادم‌الشهداء بهبهان",
+  "short_name": "پنل مدیریت",
+  "description": "اپلیکیشن مدیریت سایت کمیته خادم‌الشهداء شهرستان بهبهان",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/Khademishaodabehbahan/admin.html",
+  "scope": "/Khademishaodabehbahan/",
+  "display": "standalone",
+  "background_color": "#003b1b",
+  "theme_color": "#07552b",
+  "icons": [
+    {
+      "src": "app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
