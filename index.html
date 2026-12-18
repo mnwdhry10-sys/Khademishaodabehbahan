@@ -801,7 +801,7 @@ footer a{color:#f0d58f!important}
 <nav>
 <a href="#home">صفحه اصلی</a>
 <a href="#news">آخرین اخبار</a>
-<a href="#donations">اطلاعیه واریز نذورات</a>
+<a href="#participation">مشارکت در برگزاری مراسم‌ها</a>
 <a href="#shohada">معرفی شهدا</a>
 <a href="#events">مناسبت‌ها</a>
 <a href="#gallery">گزارش تصویری</a>
@@ -851,9 +851,10 @@ footer a{color:#f0d58f!important}
 <div class="cards"></div>
 </section>
 
-<section id="donations">
-<h2 class="section-title">اطلاعیه واریز نذورات</h2>
-<div class="cards"></div>
+<section id="participation">
+<h2 class="section-title">مشارکت در برگزاری مراسم‌ها</h2>
+<p>با تهیه اقلام موردنیاز یا مشارکت نقدی، در برگزاری مراسم‌های کمیته خادم‌الشهداء سهیم شوید.</p>
+<div id="participation-campaigns" class="cards" aria-live="polite"><article class="card">در حال دریافت فهرست مراسم‌های نیازمند مشارکت...</article></div>
 </section>
 
 <section id="shohada">
@@ -1229,6 +1230,52 @@ footer a{color:#f0d58f!important}
         .forEach(function(key){ caches.delete(key); });
     }).catch(function(){});
   }
+})();
+</script>
+
+
+<script>
+(function(){
+ const root=document.getElementById('participation-campaigns');
+ if(!root||!window.supabase)return;
+ const db=window.supabase.createClient('https://ntmhxnzvetexesrkplyx.supabase.co','sb_publishable_jSrsYpC4WBiuNBI0wAWoBQ_c0xzT37B');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function load(){
+  const {data,error}=await db.from('participation_campaigns').select('*').eq('active',true).order('created_at',{ascending:false});
+  if(error){root.innerHTML='<article class="card">بارگذاری این بخش کامل نشده است. لطفاً بعداً دوباره مراجعه کنید.</article>';return;}
+  if(!data||!data.length){root.innerHTML='<article class="card">در حال حاضر مراسمی برای مشارکت ثبت نشده است.</article>';return;}
+  root.innerHTML=data.map(c=>{
+   const needs=Array.isArray(c.needs)?c.needs:[];
+   return '<article class="card"><h3>'+esc(c.title)+'</h3><p>'+esc(c.description||'')+'</p>'+
+    (needs.length?'<h4>اقلام موردنیاز</h4><ul>'+needs.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+
+    (c.cash_enabled?'<p><strong>مشارکت نقدی:</strong> امکان اعلام آمادگی برای کمک نقدی وجود دارد.</p>':'')+
+    '<form class="participation-form" data-campaign="'+esc(c.id)+'" style="margin-top:14px">'+
+    '<label>نوع مشارکت</label><select name="support_type" required><option value="">انتخاب کنید</option>'+(needs.length?'<option value="item">تهیه اقلام</option>':'')+(c.cash_enabled?'<option value="cash">مشارکت نقدی</option>':'')+'</select>'+
+    '<div class="item-choice" hidden><label>قلمی که تهیه می‌کنید</label><select name="item_name">'+needs.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select></div>'+
+    '<div class="cash-choice" hidden><label>مبلغ موردنظر (تومان)</label><input name="amount" inputmode="numeric" pattern="[0-9۰-۹٠-٩,، ]*" placeholder="مبلغ به تومان"></div>'+
+    '<label>نام و نام خانوادگی</label><input name="full_name" maxlength="100" required>'+
+    '<label>شماره تماس</label><input name="phone" type="tel" inputmode="tel" maxlength="20" required>'+
+    '<label>توضیحات (اختیاری)</label><textarea name="note" maxlength="500" rows="2"></textarea>'+
+    '<button type="submit">ثبت اعلام آمادگی</button><div class="participation-status" role="status"></div></form></article>';
+  }).join('');
+  root.querySelectorAll('.participation-form').forEach(form=>{
+   const type=form.elements.support_type,item=form.querySelector('.item-choice'),cash=form.querySelector('.cash-choice');
+   type.addEventListener('change',()=>{item.hidden=type.value!=='item';cash.hidden=type.value!=='cash';});
+   form.addEventListener('submit',async e=>{
+    e.preventDefault();const btn=form.querySelector('button[type=submit]'),st=form.querySelector('.participation-status');
+    const data=new FormData(form);const support=data.get('support_type');
+    const digits=v=>String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const payload={campaign_id:form.dataset.campaign,support_type:support,item_name:support==='item'?data.get('item_name'):null,amount:support==='cash'?Number(digits(data.get('amount')).replace(/[ ,،]/g,'')):null,full_name:String(data.get('full_name')).trim(),phone:String(data.get('phone')).trim(),note:String(data.get('note')||'').trim()||null};
+    if(support==='cash'&&(!payload.amount||payload.amount<=0)){st.textContent='لطفاً مبلغ معتبر وارد کنید.';return;}
+    btn.disabled=true;st.textContent='در حال ثبت درخواست...';
+    const {error}=await db.from('participation_requests').insert(payload);
+    if(error){st.textContent='ثبت درخواست انجام نشد. لطفاً بعداً دوباره تلاش کنید.';}
+    else{form.reset();item.hidden=true;cash.hidden=true;st.textContent='درخواست شما ثبت شد. پس از بررسی کمیته با شما تماس گرفته می‌شود.';}
+    btn.disabled=false;
+   });
+  });
+ }
+ load();
 })();
 </script>
 
