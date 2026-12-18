@@ -1,0 +1,18 @@
+{
+  "id": "/Khademishaodabehbahan/",
+  "name": "سایت کمیته خادم‌الشهداء شهرستان بهبهان",
+  "short_name": "خادم‌الشهداء",
+  "description": "پایگاه خبری، فرهنگی و مذهبی کمیته خادم‌الشهداء شهرستان بهبهان",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/Khademishaodabehbahan/",
+  "scope": "/Khademishaodabehbahan/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F7FA",
+  "theme_color": "#172B46",
+  "icons": [
+    {"src":"images.jpg","sizes":"192x192","type":"image/jpeg","purpose":"any"},
+    {"src":"images.jpg","sizes":"512x512","type":"image/jpeg","purpose":"any maskable"}
+  ]
+}
