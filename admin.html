@@ -55,6 +55,15 @@ header .install-app{display:none;background:#f4c542;color:#173b24;font-weight:bo
 <label><input id="pcActive" type="checkbox" checked style="width:auto"> نمایش فراخوان در سایت</label><br>
 <button type="submit" id="pcSave">ثبت فراخوان</button><div id="pcStatus" class="status" role="status"></div>
 </form>
+<h3>اطلاعات کارت برای کمک نقدی</h3>
+<p class="muted">این اطلاعات پس از ثبت درخواست «مشارکت نقدی» به کاربر نمایش داده می‌شود. فقط شماره کارت عمومی و نام صاحب حساب را وارد کنید؛ اطلاعات محرمانه بانکی وارد نکنید.</p>
+<form id="participationPaymentForm">
+<label>نام صاحب حساب</label><input id="ppOwner" maxlength="120" required placeholder="نام و نام خانوادگی صاحب حساب">
+<label>شماره کارت</label><input id="ppCard" inputmode="numeric" dir="ltr" maxlength="26" required placeholder="۱۶ رقم شماره کارت">
+<label>نام بانک (اختیاری)</label><input id="ppBank" maxlength="80" placeholder="مثلاً بانک ...">
+<button type="submit" id="ppSave">ذخیره اطلاعات کارت</button>
+<div id="ppStatus" class="status" role="status">اطلاعات کارت ثبت نشده است.</div>
+</form>
 <h3>فراخوان‌های ثبت‌شده</h3><button type="button" id="pcRefresh" class="gold">به‌روزرسانی</button><div id="pcCampaignList"></div>
 <h3>درخواست‌های مشارکت مردم</h3><button type="button" id="prRefresh" class="gold">بارگذاری درخواست‌ها</button><div id="prList"></div>
 </div>
@@ -216,8 +225,25 @@ $('bannerList').onclick=async e=>{
 };
 
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload();};
-$('tabs').onclick=async e=>{const b=e.target.closest('button[data-kind]');if(!b)return;kind=b.dataset.kind;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));const fb=kind==='feedback',bn=kind==='banners',seo=kind==='seo',cer=kind==='ceremonies',part=kind==='participation';$('seoPanel').classList.toggle('hidden',!seo);$('feedbackPanel').classList.toggle('hidden',!fb);$('bannersPanel').classList.toggle('hidden',!bn);$('ceremoniesPanel').classList.toggle('hidden',!cer);$('participationPanel').classList.toggle('hidden',!part);$('contentPanel').classList.toggle('hidden',fb||bn||seo||cer||part);if(fb)await loadFeedback();else if(bn)await loadBanners();else if(cer)await loadCeremonies();else if(part){await loadParticipationCampaigns();await loadParticipationRequests();}else if(!seo){clearForm();await loadItems();}};
+$('tabs').onclick=async e=>{const b=e.target.closest('button[data-kind]');if(!b)return;kind=b.dataset.kind;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));const fb=kind==='feedback',bn=kind==='banners',seo=kind==='seo',cer=kind==='ceremonies',part=kind==='participation';$('seoPanel').classList.toggle('hidden',!seo);$('feedbackPanel').classList.toggle('hidden',!fb);$('bannersPanel').classList.toggle('hidden',!bn);$('ceremoniesPanel').classList.toggle('hidden',!cer);$('participationPanel').classList.toggle('hidden',!part);$('contentPanel').classList.toggle('hidden',fb||bn||seo||cer||part);if(fb)await loadFeedback();else if(bn)await loadBanners();else if(cer)await loadCeremonies();else if(part){await loadParticipationPaymentSettings();await loadParticipationCampaigns();await loadParticipationRequests();}else if(!seo){clearForm();await loadItems();}};
 
+async function loadParticipationPaymentSettings(){
+ const {data,error}=await db.from('participation_payment_settings').select('*').eq('id',true).maybeSingle();
+ if(error){status('ppStatus','خطا در دریافت اطلاعات کارت: '+error.message+' — فایل SQL راه‌اندازی اطلاعات کارت را اجرا کنید.');return;}
+ $('ppOwner').value=data?.account_holder||'';
+ $('ppCard').value=data?.card_number||'';
+ $('ppBank').value=data?.bank_name||'';
+ status('ppStatus',data?'اطلاعات کارت ذخیره‌شده بارگذاری شد.':'هنوز اطلاعات کارتی ثبت نشده است.');
+}
+$('participationPaymentForm').onsubmit=async e=>{
+ e.preventDefault();
+ const card=$('ppCard').value.replace(/[\\s-]/g,'');
+ if(!/^\\d{16}$/.test(card)){status('ppStatus','شماره کارت باید دقیقاً ۱۶ رقم باشد.');return;}
+ $('ppSave').disabled=true;
+ const {error}=await db.from('participation_payment_settings').upsert({id:true,account_holder:$('ppOwner').value.trim(),card_number:card,bank_name:$('ppBank').value.trim()||null,updated_at:new Date().toISOString()},{onConflict:'id'});
+ status('ppStatus',error?'ذخیره انجام نشد: '+error.message:'اطلاعات کارت با موفقیت ذخیره شد.');
+ $('ppSave').disabled=false;
+};
 async function loadParticipationCampaigns(){
  const {data,error}=await db.from('participation_campaigns').select('*').order('created_at',{ascending:false});
  $('pcCampaignList').innerHTML=error?'<p>خطا: '+esc(error.message)+'</p>':(data||[]).map(x=>'<article class="item"><h3>'+esc(x.title)+'</h3><p>'+esc(x.description||'')+'</p><p>اقلام: '+esc((x.needs||[]).join('، ')||'ندارد')+' | مشارکت نقدی: '+(x.cash_enabled?'فعال':'غیرفعال')+' | '+(x.active?'نمایش در سایت':'پنهان')+'</p><button data-pc-toggle="'+x.id+'" data-active="'+x.active+'">'+(x.active?'پنهان‌کردن':'نمایش در سایت')+'</button> <button class="secondary" data-pc-delete="'+x.id+'">حذف</button></article>').join('')||'<p>هنوز فراخوانی ثبت نشده است.</p>';
