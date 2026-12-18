@@ -1270,7 +1270,22 @@ footer a{color:#f0d58f!important}
     btn.disabled=true;st.textContent='در حال ثبت درخواست...';
     const {error}=await db.from('participation_requests').insert(payload);
     if(error){st.textContent='ثبت درخواست انجام نشد. لطفاً بعداً دوباره تلاش کنید.';}
-    else{form.reset();item.hidden=true;cash.hidden=true;st.textContent='درخواست شما ثبت شد. پس از بررسی کمیته با شما تماس گرفته می‌شود.';}
+    else{
+     form.reset();item.hidden=true;cash.hidden=true;
+     if(support==='cash'){
+      st.innerHTML='درخواست مشارکت نقدی شما با موفقیت ثبت شد. <span>در حال دریافت اطلاعات کارت...</span>';
+      const {data:payment,error:paymentError}=await db.from('participation_payment_settings').select('card_number,account_holder,bank_name').eq('id',true).maybeSingle();
+      if(!paymentError&&payment&&payment.card_number&&payment.account_holder){
+       const box=document.createElement('div');box.className='item';box.style.marginTop='12px';
+       const bank=document.createElement('p');bank.textContent=payment.bank_name?'بانک: '+payment.bank_name:'';
+       const owner=document.createElement('p');owner.textContent='به نام: '+payment.account_holder;
+       const number=document.createElement('p');number.style.fontSize='20px';number.style.fontWeight='bold';number.style.direction='ltr';number.style.textAlign='center';number.textContent=payment.card_number;
+       const copy=document.createElement('button');copy.type='button';copy.textContent='کپی شماره کارت';
+       copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(payment.card_number);copy.textContent='شماره کارت کپی شد';}catch(_){copy.textContent='لطفاً شماره کارت را دستی کپی کنید.';}});
+       box.append(bank,owner,number,copy);st.replaceChildren(document.createTextNode('درخواست شما ثبت شد. برای واریز کمک نقدی از اطلاعات زیر استفاده کنید.'),box);
+      }else{st.textContent='درخواست شما ثبت شد؛ اما اطلاعات کارت هنوز توسط کمیته ثبت نشده است. لطفاً بعداً این صفحه را بررسی کنید یا با کمیته تماس بگیرید.';}
+     }else{st.textContent='درخواست شما ثبت شد. پس از بررسی کمیته با شما تماس گرفته می‌شود.';}
+    }
     btn.disabled=false;
    });
   });
