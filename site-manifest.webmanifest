@@ -23,6 +23,13 @@
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "android-app/app/src/main/res/drawable-nodpi/site_icon.jpg",
+      "sizes": "128x128",
+      "type": "image/jpeg",
+      "purpose": "any"
     }
-  ]
+  ],
+  "prefer_related_applications": false
 }
