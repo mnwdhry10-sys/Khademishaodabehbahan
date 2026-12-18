@@ -1212,38 +1212,63 @@ footer a{color:#f0d58f!important}
 
 
 <script>
-/* نصب‌پذیری سایت اصلی خادم‌الشهداء */
+/* دکمه ثابت نصب برنامه وب سایت */
 (function(){
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function(){
+  var deferredPrompt = null;
+  var button = document.createElement('button');
+  button.id = 'install-site-app';
+  button.type = 'button';
+  button.textContent = '⬇ نصب اپلیکیشن سایت';
+  button.setAttribute('aria-label','نصب اپلیکیشن سایت خادم‌الشهداء');
+  button.style.cssText = 'position:fixed;z-index:99999;bottom:18px;left:16px;background:#174b35;color:#fff;border:2px solid #c6a45a;border-radius:999px;padding:12px 18px;font:bold 14px Tahoma,Arial;box-shadow:0 5px 18px #0004;cursor:pointer';
+  function showMessage(message){
+    var old=document.getElementById('site-install-message');
+    if(old)old.remove();
+    var box=document.createElement('div');
+    box.id='site-install-message';
+    box.setAttribute('role','status');
+    box.style.cssText='position:fixed;z-index:100000;left:14px;right:14px;bottom:76px;background:#fff;color:#20352a;border:2px solid #c6a45a;border-radius:14px;padding:16px;font:14px/2 Tahoma,Arial;box-shadow:0 5px 22px #0004;text-align:center';
+    box.textContent=message;
+    document.body.appendChild(box);
+    setTimeout(function(){box.remove()},7000);
+  }
+  button.addEventListener('click',async function(){
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      var choice=await deferredPrompt.userChoice;
+      deferredPrompt=null;
+      if(choice && choice.outcome==='accepted'){
+        button.textContent='✓ برنامه نصب شد';
+        button.disabled=true;
+      }
+    }else if(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone){
+      showMessage('برنامه سایت روی این دستگاه نصب شده است.');
+    }else{
+      showMessage('برای نصب، منوی سه‌نقطه Chrome را باز کنید. اگر گزینه «نصب برنامه» وجود ندارد، Chrome هنوز امکان نصب مستقیم این سایت را فعال نکرده است.');
+    }
+  });
+  window.addEventListener('beforeinstallprompt',function(event){
+    event.preventDefault();
+    deferredPrompt=event;
+    button.textContent='⬇ نصب اپلیکیشن سایت';
+  });
+  window.addEventListener('appinstalled',function(){
+    deferredPrompt=null;
+    button.textContent='✓ برنامه نصب شد';
+    button.disabled=true;
+  });
+  function addButton(){
+    if(!document.getElementById(button.id))document.body.appendChild(button);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButton);
+  else addButton();
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',function(){
       navigator.serviceWorker.register('./service-worker.js').catch(function(err){
-        console.warn('ثبت سرویس‌ورکر ناموفق بود:', err);
+        console.warn('ثبت سرویس‌ورکر ناموفق بود:',err);
       });
     });
   }
-  var installPrompt = null;
-  window.addEventListener('beforeinstallprompt', function(event){
-    event.preventDefault();
-    installPrompt = event;
-    var button = document.createElement('button');
-    button.id = 'install-site-app';
-    button.type = 'button';
-    button.textContent = '＋ نصب اپلیکیشن سایت';
-    button.setAttribute('aria-label','نصب اپلیکیشن سایت خادم‌الشهداء');
-    button.style.cssText = 'position:fixed;z-index:9999;bottom:18px;left:16px;background:#172B46;color:#fff;border:2px solid #D6B66A;border-radius:999px;padding:11px 17px;font: bold 14px Tahoma,Arial;box-shadow:0 5px 18px #0003;cursor:pointer';
-    button.addEventListener('click', async function(){
-      if(!installPrompt)return;
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      installPrompt=null;
-      button.remove();
-    });
-    document.body.appendChild(button);
-  });
-  window.addEventListener('appinstalled',function(){
-    var button=document.getElementById('install-site-app');
-    if(button)button.remove();
-  });
 })();
 </script>
 </body>
