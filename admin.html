@@ -19,7 +19,7 @@ header .install-app{display:none;background:#f4c542;color:#173b24;font-weight:bo
 <section id="dashboard" class="hidden">
 <div class="panel"><div class="row"><div><strong id="who"></strong><div class="muted">مدیریت محتوای سایت</div></div><div style="text-align:left"><button id="logout" class="secondary">خروج</button></div></div></div>
 <div class="tabs" id="tabs">
-<button data-kind="news" class="active">اخبار</button><button data-kind="event">مناسبت‌ها</button><button data-kind="ceremonies">ثبت مراسم</button><button data-kind="shohada">معرفی شهدا</button><button data-kind="gallery">گزارش تصویری</button><button data-kind="donation">اطلاعیه واریز نذورات</button><button data-kind="feedback">پیام‌های مردمی</button><button data-kind="banners">مدیریت بنرها</button><button data-kind="seo">آمار گوگل</button>
+<button data-kind="news" class="active">اخبار</button><button data-kind="event">مناسبت‌ها</button><button data-kind="ceremonies">ثبت مراسم</button><button data-kind="shohada">معرفی شهدا</button><button data-kind="gallery">گزارش تصویری</button><button data-kind="participation">مشارکت در مراسم‌ها</button><button data-kind="feedback">پیام‌های مردمی</button><button data-kind="banners">مدیریت بنرها</button><button data-kind="seo">آمار گوگل</button>
 </div>
 <div id="ceremoniesPanel" class="panel hidden">
 <h2>ثبت مراسم و شمارش معکوس</h2>
@@ -42,6 +42,21 @@ header .install-app{display:none;background:#f4c542;color:#173b24;font-weight:bo
 <div id="ceremonyStatus" class="status" role="status">تاریخ و ساعت مراسم را وارد کنید.</div>
 </form>
 <h3>مراسم‌های ثبت‌شده</h3><button type="button" id="refreshCeremonies" class="gold">به‌روزرسانی فهرست</button><div id="ceremonyList"></div>
+</div>
+
+<div id="participationPanel" class="panel hidden">
+<h2>مدیریت مشارکت در مراسم‌ها</h2>
+<p class="muted">برای هر مراسم یک فراخوان بسازید، اقلام موردنیاز و امکان مشارکت نقدی را مشخص کنید؛ سپس درخواست‌های مردم را بررسی کنید.</p>
+<form id="participationCampaignForm">
+<label>عنوان مراسم / فراخوان</label><input id="pcTitle" required maxlength="180" placeholder="مثلاً اطعام مراسم دعای توسل">
+<label>توضیحات</label><textarea id="pcDescription" rows="3" maxlength="2000" placeholder="توضیح کوتاه درباره مراسم و نحوه مشارکت"></textarea>
+<label>اقلام موردنیاز (هر قلم در یک خط)</label><textarea id="pcNeeds" rows="4" placeholder="برنج&#10;شکر&#10;روغن"></textarea>
+<label><input id="pcCash" type="checkbox" checked style="width:auto"> امکان مشارکت نقدی فعال باشد</label>
+<label><input id="pcActive" type="checkbox" checked style="width:auto"> نمایش فراخوان در سایت</label><br>
+<button type="submit" id="pcSave">ثبت فراخوان</button><div id="pcStatus" class="status" role="status"></div>
+</form>
+<h3>فراخوان‌های ثبت‌شده</h3><button type="button" id="pcRefresh" class="gold">به‌روزرسانی</button><div id="pcCampaignList"></div>
+<h3>درخواست‌های مشارکت مردم</h3><button type="button" id="prRefresh" class="gold">بارگذاری درخواست‌ها</button><div id="prList"></div>
 </div>
 <div id="seoPanel" class="panel hidden">
 <h2>آمار جست‌وجوی گوگل</h2>
@@ -104,7 +119,7 @@ $('seoConnect').onclick=seoConnect;
 $('seoForget').onclick=()=>{localStorage.removeItem('khadem_seo_client_id');$('seoClientId').value='';$('seoResults').classList.add('hidden');$('seoStatus').textContent='شناسه ذخیره‌شده پاک شد.';};
 
 
-const labels={news:'خبر',event:'مناسبت',shohada:'معرفی شهید',gallery:'گزارش تصویری',donation:'اطلاعیه واریز نذورات'};
+const labels={news:'خبر',event:'مناسبت',shohada:'معرفی شهید',gallery:'گزارش تصویری'};
 function esc(v=''){return String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function status(id,msg){$(id).textContent=msg;}
 $('seoClientId').value=localStorage.getItem('khadem_seo_client_id')||'';seoInitDates();
@@ -201,7 +216,34 @@ $('bannerList').onclick=async e=>{
 };
 
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload();};
-$('tabs').onclick=async e=>{const b=e.target.closest('button[data-kind]');if(!b)return;kind=b.dataset.kind;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));const fb=kind==='feedback',bn=kind==='banners',seo=kind==='seo',cer=kind==='ceremonies';$('seoPanel').classList.toggle('hidden',!seo);$('feedbackPanel').classList.toggle('hidden',!fb);$('bannersPanel').classList.toggle('hidden',!bn);$('ceremoniesPanel').classList.toggle('hidden',!cer);$('contentPanel').classList.toggle('hidden',fb||bn||seo||cer);if(fb)await loadFeedback();else if(bn)await loadBanners();else if(cer)await loadCeremonies();else if(!seo){clearForm();await loadItems();}};
+$('tabs').onclick=async e=>{const b=e.target.closest('button[data-kind]');if(!b)return;kind=b.dataset.kind;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));const fb=kind==='feedback',bn=kind==='banners',seo=kind==='seo',cer=kind==='ceremonies',part=kind==='participation';$('seoPanel').classList.toggle('hidden',!seo);$('feedbackPanel').classList.toggle('hidden',!fb);$('bannersPanel').classList.toggle('hidden',!bn);$('ceremoniesPanel').classList.toggle('hidden',!cer);$('participationPanel').classList.toggle('hidden',!part);$('contentPanel').classList.toggle('hidden',fb||bn||seo||cer||part);if(fb)await loadFeedback();else if(bn)await loadBanners();else if(cer)await loadCeremonies();else if(part){await loadParticipationCampaigns();await loadParticipationRequests();}else if(!seo){clearForm();await loadItems();}};
+
+async function loadParticipationCampaigns(){
+ const {data,error}=await db.from('participation_campaigns').select('*').order('created_at',{ascending:false});
+ $('pcCampaignList').innerHTML=error?'<p>خطا: '+esc(error.message)+'</p>':(data||[]).map(x=>'<article class="item"><h3>'+esc(x.title)+'</h3><p>'+esc(x.description||'')+'</p><p>اقلام: '+esc((x.needs||[]).join('، ')||'ندارد')+' | مشارکت نقدی: '+(x.cash_enabled?'فعال':'غیرفعال')+' | '+(x.active?'نمایش در سایت':'پنهان')+'</p><button data-pc-toggle="'+x.id+'" data-active="'+x.active+'">'+(x.active?'پنهان‌کردن':'نمایش در سایت')+'</button> <button class="secondary" data-pc-delete="'+x.id+'">حذف</button></article>').join('')||'<p>هنوز فراخوانی ثبت نشده است.</p>';
+}
+async function loadParticipationRequests(){
+ const {data,error}=await db.from('participation_requests').select('*,participation_campaigns(title)').order('created_at',{ascending:false}).limit(200);
+ $('prList').innerHTML=error?'<p>خطا در دریافت درخواست‌ها: '+esc(error.message)+'</p>':(data||[]).map(x=>'<article class="item"><h3>'+esc(x.participation_campaigns?.title||'فراخوان حذف‌شده')+'</h3><p><strong>نوع:</strong> '+(x.support_type==='cash'?'مشارکت نقدی':'تهیه '+esc(x.item_name||'قلم'))+'</p><p><strong>نام:</strong> '+esc(x.full_name)+' | <strong>تماس:</strong> '+esc(x.phone)+'</p>'+(x.amount?'<p><strong>مبلغ اعلام‌شده:</strong> '+Number(x.amount).toLocaleString('fa-IR')+' تومان</p>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+'<p>وضعیت: <select data-pr-status="'+x.id+'"><option value="pending" '+(x.status==='pending'?'selected':'')+'>در انتظار بررسی</option><option value="approved" '+(x.status==='approved'?'selected':'')+'>تأییدشده</option><option value="completed" '+(x.status==='completed'?'selected':'')+'>انجام‌شده</option><option value="rejected" '+(x.status==='rejected'?'selected':'')+'>ردشده</option></select></p><button class="secondary" data-pr-delete="'+x.id+'">حذف درخواست</button></article>').join('')||'<p>هنوز درخواستی ثبت نشده است.</p>';
+}
+$('participationCampaignForm').onsubmit=async e=>{
+ e.preventDefault();$('pcSave').disabled=true;status('pcStatus','در حال ثبت فراخوان...');
+ const needs=$('pcNeeds').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const payload={title:$('pcTitle').value.trim(),description:$('pcDescription').value.trim()||null,needs,cash_enabled:$('pcCash').checked,active:$('pcActive').checked};
+ const {error}=await db.from('participation_campaigns').insert(payload);
+ status('pcStatus',error?'ثبت نشد: '+error.message:'فراخوان ثبت شد و در صورت فعال بودن در سایت نمایش داده می‌شود.');
+ if(!error){$('participationCampaignForm').reset();$('pcCash').checked=true;$('pcActive').checked=true;await loadParticipationCampaigns();}
+ $('pcSave').disabled=false;
+};
+$('pcRefresh').onclick=loadParticipationCampaigns;$('prRefresh').onclick=loadParticipationRequests;
+$('pcCampaignList').onclick=async e=>{
+ const del=e.target.closest('[data-pc-delete]'),tog=e.target.closest('[data-pc-toggle]');
+ if(del){if(!confirm('این فراخوان و اطلاعات وابسته حذف شود؟'))return;const {error}=await db.from('participation_campaigns').delete().eq('id',del.dataset.pcDelete);status('pcStatus',error?error.message:'فراخوان حذف شد.');await loadParticipationCampaigns();await loadParticipationRequests();}
+ if(tog){const {error}=await db.from('participation_campaigns').update({active:tog.dataset.active!=='true'}).eq('id',tog.dataset.pcToggle);if(error)status('pcStatus',error.message);await loadParticipationCampaigns();}
+};
+$('prList').onchange=async e=>{const sel=e.target.closest('[data-pr-status]');if(!sel)return;const {error}=await db.from('participation_requests').update({status:sel.value}).eq('id',sel.dataset.prStatus);if(error)alert('تغییر وضعیت انجام نشد: '+error.message);};
+$('prList').onclick=async e=>{const b=e.target.closest('[data-pr-delete]');if(!b)return;if(!confirm('این درخواست حذف شود؟'))return;const {error}=await db.from('participation_requests').delete().eq('id',b.dataset.prDelete);if(error)alert(error.message);await loadParticipationRequests();};
+
 function ceremonyDateLabel(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return value||'';return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);}
 function ceremonyDigits(value){return String(value||'').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).trim();}
 function jalaliToGregorianDate(jy,jm,jd){if(!Number.isInteger(jy)||!Number.isInteger(jm)||!Number.isInteger(jd)||jm<1||jm>12||jd<1||jd>31)throw new Error('سال، ماه یا روز واردشده معتبر نیست.');const formatter=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'});const start=new Date(jy+621,2,18,12,0,0);for(let n=0;n<370;n++){const candidate=new Date(start.getFullYear(),start.getMonth(),start.getDate()+n,12,0,0);const parts=formatter.formatToParts(candidate);const p={};parts.forEach(x=>{if(x.type!=='literal')p[x.type]=Number(x.value);});if(p.year===jy&&p.month===jm&&p.day===jd)return candidate;}throw new Error('این تاریخ در تقویم هجری شمسی معتبر نیست؛ لطفاً سال، ماه و روز را بررسی کنید.');}
