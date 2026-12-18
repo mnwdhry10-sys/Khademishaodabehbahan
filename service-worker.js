@@ -1,15 +1,14 @@
-const CACHE_NAME = 'khademin-apps-v3';
+const CACHE_NAME = 'khademin-apps-v4';
 const APP_SHELL = [
   './',
   './index.html',
   './site-manifest.webmanifest',
-  './images.jpg',
-  './admin.html',
-  './manifest.webmanifest',
-  './app-icon.svg'
+  './android-app/app/src/main/res/drawable-nodpi/site_icon.jpg'
 ];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL))
+  );
   self.skipWaiting();
 });
 self.addEventListener('activate', event => {
@@ -22,11 +21,20 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
-  const appFiles = ['/index.html','/site-manifest.webmanifest','/images.jpg','/admin.html','/manifest.webmanifest','/app-icon.svg'];
+  const appFiles = [
+    '/index.html',
+    '/site-manifest.webmanifest',
+    '/site_icon.jpg'
+  ];
   if (appFiles.some(path => url.pathname.endsWith(path)) || url.pathname.endsWith('/')) {
-    event.respondWith(fetch(request).then(response => {
-      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
-      return response;
-    }).catch(() => caches.match(request)));
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }).catch(() => caches.match(request))
+    );
   }
 });
