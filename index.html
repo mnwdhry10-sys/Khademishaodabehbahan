@@ -11,6 +11,11 @@
 <meta name="description" content="پایگاه رسمی خبری، فرهنگی و مذهبی کمیته خادم‌الشهداء شهرستان بهبهان؛ انتشار اخبار مراسم، برنامه‌های فرهنگی، مناسبت‌های مذهبی و معرفی شهدای بهبهان.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://mnwdhry10-sys.github.io/Khademishaodabehbahan/">
+<link rel="manifest" href="site-manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="خادم‌الشهداء">
+<link rel="apple-touch-icon" href="images.jpg">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fa_IR">
 <meta property="og:site_name" content="کمیته خادم‌الشهداء شهرستان بهبهان">
@@ -1205,5 +1210,41 @@ footer a{color:#f0d58f!important}
 </script>
 \n
 
+
+<script>
+/* نصب‌پذیری سایت اصلی خادم‌الشهداء */
+(function(){
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./service-worker.js').catch(function(err){
+        console.warn('ثبت سرویس‌ورکر ناموفق بود:', err);
+      });
+    });
+  }
+  var installPrompt = null;
+  window.addEventListener('beforeinstallprompt', function(event){
+    event.preventDefault();
+    installPrompt = event;
+    var button = document.createElement('button');
+    button.id = 'install-site-app';
+    button.type = 'button';
+    button.textContent = '＋ نصب اپلیکیشن سایت';
+    button.setAttribute('aria-label','نصب اپلیکیشن سایت خادم‌الشهداء');
+    button.style.cssText = 'position:fixed;z-index:9999;bottom:18px;left:16px;background:#172B46;color:#fff;border:2px solid #D6B66A;border-radius:999px;padding:11px 17px;font: bold 14px Tahoma,Arial;box-shadow:0 5px 18px #0003;cursor:pointer';
+    button.addEventListener('click', async function(){
+      if(!installPrompt)return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt=null;
+      button.remove();
+    });
+    document.body.appendChild(button);
+  });
+  window.addEventListener('appinstalled',function(){
+    var button=document.getElementById('install-site-app');
+    if(button)button.remove();
+  });
+})();
+</script>
 </body>
 </html>
