@@ -229,6 +229,7 @@ async function loadParticipationRequests(){
 $('participationCampaignForm').onsubmit=async e=>{
  e.preventDefault();$('pcSave').disabled=true;status('pcStatus','در حال ثبت فراخوان...');
  const needs=$('pcNeeds').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(!needs.length&&!$('pcCash').checked){status('pcStatus','حداقل یک قلم موردنیاز یا مشارکت نقدی را فعال کنید.');$('pcSave').disabled=false;return;}
  const payload={title:$('pcTitle').value.trim(),description:$('pcDescription').value.trim()||null,needs,cash_enabled:$('pcCash').checked,active:$('pcActive').checked};
  const {error}=await db.from('participation_campaigns').insert(payload);
  status('pcStatus',error?'ثبت نشد: '+error.message:'فراخوان ثبت شد و در صورت فعال بودن در سایت نمایش داده می‌شود.');
@@ -238,7 +239,7 @@ $('participationCampaignForm').onsubmit=async e=>{
 $('pcRefresh').onclick=loadParticipationCampaigns;$('prRefresh').onclick=loadParticipationRequests;
 $('pcCampaignList').onclick=async e=>{
  const del=e.target.closest('[data-pc-delete]'),tog=e.target.closest('[data-pc-toggle]');
- if(del){if(!confirm('این فراخوان و اطلاعات وابسته حذف شود؟'))return;const {error}=await db.from('participation_campaigns').delete().eq('id',del.dataset.pcDelete);status('pcStatus',error?error.message:'فراخوان حذف شد.');await loadParticipationCampaigns();await loadParticipationRequests();}
+ if(del){if(!confirm('این فراخوان حذف شود؟ درخواست‌های ثبت‌شده قبلی باقی می‌مانند.'))return;const {error}=await db.from('participation_campaigns').delete().eq('id',del.dataset.pcDelete);status('pcStatus',error?error.message:'فراخوان حذف شد.');await loadParticipationCampaigns();await loadParticipationRequests();}
  if(tog){const {error}=await db.from('participation_campaigns').update({active:tog.dataset.active!=='true'}).eq('id',tog.dataset.pcToggle);if(error)status('pcStatus',error.message);await loadParticipationCampaigns();}
 };
 $('prList').onchange=async e=>{const sel=e.target.closest('[data-pr-status]');if(!sel)return;const {error}=await db.from('participation_requests').update({status:sel.value}).eq('id',sel.dataset.prStatus);if(error)alert('تغییر وضعیت انجام نشد: '+error.message);};
