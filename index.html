@@ -1264,7 +1264,7 @@ footer a{color:#f0d58f!important}
   else addButton();
   if('serviceWorker' in navigator){
     window.addEventListener('load',function(){
-      navigator.serviceWorker.register('./service-worker.js').catch(function(err){
+      navigator.serviceWorker.register('./service-worker.js',{scope:'./',updateViaCache:'none'}).catch(function(err){
         console.warn('ثبت سرویس‌ورکر ناموفق بود:',err);
       });
     });
