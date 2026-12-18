@@ -808,6 +808,7 @@ footer a{color:#f0d58f!important}
 <a href="#location">موقعیت مکانی</a>
 <a href="#about">درباره ما</a>
 <a href="#feedback">انتقادات و پیشنهادات</a>
+<a href="#stories">روایت‌های شما</a>
 </nav>
 
 
@@ -939,6 +940,28 @@ footer a{color:#f0d58f!important}
 <p id="feedback-status" role="status" aria-live="polite" style="font-size:14px;color:#6b5555;margin-bottom:0">پیام شما پس از ارسال در سامانه ثبت می‌شود.</p>
 </form>
 </div>
+</section>
+
+
+<section id="stories">
+<h2 class="section-title">روایت‌های شما</h2>
+<div class="about">
+<p>خاطرات، روایت‌ها و تصاویر خود را درباره شهدا و فعالیت‌های کمیته با ما به اشتراک بگذارید. می‌توانید فقط خاطره، فقط تصویر یا هر دو را ارسال کنید. مطالب پس از بررسی و تأیید مدیر در سایت نمایش داده می‌شوند.</p>
+<form id="community-story-form">
+<label for="story-title" style="display:block;font-weight:bold">عنوان روایت</label>
+<input id="story-title" name="title" required maxlength="160" placeholder="عنوان کوتاه خاطره یا روایت" style="width:100%;padding:12px;border:1px solid #c9b7a5;border-radius:7px;font:inherit;margin:7px 0 13px">
+<label for="story-text" style="display:block;font-weight:bold">متن خاطره (اختیاری، اگر تصویر می‌فرستید می‌توانید خالی بگذارید)</label>
+<textarea id="story-text" name="story" rows="5" maxlength="5000" placeholder="خاطره یا توضیحات خود را بنویسید..." style="width:100%;padding:12px;border:1px solid #c9b7a5;border-radius:7px;font:inherit;margin:7px 0 13px"></textarea>
+<label for="story-image" style="display:block;font-weight:bold">تصویر (اختیاری)</label>
+<input id="story-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;padding:10px;margin:7px 0 13px">
+<label for="story-sender" style="display:block;font-weight:bold">نام ارسال‌کننده (اختیاری)</label>
+<input id="story-sender" name="sender_name" maxlength="80" placeholder="نام شما یا «بدون نام»" style="width:100%;padding:12px;border:1px solid #c9b7a5;border-radius:7px;font:inherit;margin:7px 0 13px">
+<p style="font-size:13px;color:#68756d">لطفاً فقط مطالب و تصاویری را ارسال کنید که اجازه انتشار آن‌ها را دارید. اطلاعات خصوصی افراد را در تصویر یا متن قرار ندهید.</p>
+<button type="submit" id="story-submit" style="background:#176344;color:#fff;border:0;border-radius:7px;padding:11px 24px;font:inherit;font-weight:bold;cursor:pointer">ارسال برای بررسی</button>
+<p id="story-status" role="status" aria-live="polite">مطالب پس از تأیید مدیر منتشر می‌شوند.</p>
+</form>
+</div>
+<div id="approved-stories" class="cards" aria-live="polite" style="margin-top:18px"></div>
 </section>
 
 <section id="about">
@@ -1291,6 +1314,45 @@ footer a{color:#f0d58f!important}
   });
  }
  load();
+})();
+</script>
+
+
+<script>
+(function(){
+ const form=document.getElementById('community-story-form');
+ const list=document.getElementById('approved-stories');
+ if(!form||!window.supabase)return;
+ const db=window.supabase.createClient('https://ntmhxnzvetexesrkplyx.supabase.co','sb_publishable_jSrsYpC4WBiuNBI0wAWoBQ_c0xzT37B');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function loadApproved(){
+  const {data,error}=await db.from('community_stories').select('id,title,story,sender_name,image_url,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(30);
+  if(error){list.innerHTML='<article class="card">نمایش روایت‌های منتشرشده فعلاً ممکن نیست.</article>';return;}
+  list.innerHTML=(data||[]).map(x=>'<article class="card"><h3>'+esc(x.title)+'</h3>'+(x.image_url?'<img src="'+esc(x.image_url)+'" alt="'+esc(x.title)+'" loading="lazy" style="width:100%;height:auto;max-height:420px;object-fit:contain;border-radius:10px;margin:10px 0">':'')+(x.story?'<p>'+esc(x.story).replace(/\n/g,'<br>')+'</p>':'')+'<p class="date">ارسال‌کننده: '+esc(x.sender_name||'بدون نام')+'</p></article>').join('')||'<article class="card">هنوز روایتی برای نمایش منتشر نشده است.</article>';
+ }
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=document.getElementById('story-submit'),st=document.getElementById('story-status');
+  const title=document.getElementById('story-title').value.trim(),story=document.getElementById('story-text').value.trim(),sender=document.getElementById('story-sender').value.trim()||null,file=document.getElementById('story-image').files[0];
+  if(!story&&!file){st.textContent='لطفاً متن خاطره یا یک تصویر انتخاب کنید.';return;}
+  if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)){st.textContent='فقط تصویر JPG، PNG یا WebP تا حجم ۵ مگابایت پذیرفته می‌شود.';return;}
+  btn.disabled=true;st.textContent='در حال ارسال...';
+  try{
+   let imageUrl=null,imagePath=null;
+   if(file){
+    const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+    imagePath='stories/'+Date.now()+'-'+Math.random().toString(36).slice(2,10)+'.'+ext;
+    const {error:uploadError}=await db.storage.from('community-stories').upload(imagePath,file,{contentType:file.type,upsert:false});
+    if(uploadError)throw uploadError;
+    imageUrl=db.storage.from('community-stories').getPublicUrl(imagePath).data.publicUrl;
+   }
+   const {error}=await db.from('community_stories').insert({title,story:story||null,sender_name:sender,image_url:imageUrl,image_path:imagePath,status:'pending'});
+   if(error)throw error;
+   form.reset();st.textContent='ارسال شما با موفقیت ثبت شد و پس از بررسی مدیر، در سایت نمایش داده می‌شود.';
+  }catch(err){st.textContent='ارسال انجام نشد. لطفاً بعداً دوباره تلاش کنید.';console.error(err);}
+  finally{btn.disabled=false;}
+ });
+ loadApproved();
 })();
 </script>
 
