@@ -6,7 +6,7 @@
 <link rel="icon" type="image/jpeg" href="android-app/app/src/main/res/drawable-nodpi/site_icon.jpg">
 <link rel="shortcut icon" type="image/jpeg" href="android-app/app/src/main/res/drawable-nodpi/site_icon.jpg">
 <link rel="apple-touch-icon" href="android-app/app/src/main/res/drawable-nodpi/site_icon.jpg">
-<meta name="theme-color" content="#172B46">
+<meta name="theme-color" content="#89515D">
 <title>کمیته خادم‌الشهداء بهبهان | اخبار و فعالیت‌های فرهنگی</title>
 <meta name="description" content="پایگاه رسمی خبری، فرهنگی و مذهبی کمیته خادم‌الشهداء شهرستان بهبهان؛ انتشار اخبار مراسم، برنامه‌های فرهنگی، مناسبت‌های مذهبی و معرفی شهدای بهبهان.">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -783,6 +783,68 @@ footer a{color:#f0d58f!important}
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 
+
+/* تم یلدایی ملایم: زرشکی روشن، انار و هندوانه */
+:root{
+ --primary:#89515D;
+ --primary-light:#A66A76;
+ --gold:#C7A66A;
+ --cream:#FBF6F5;
+ --cream-deep:#F3E8E8;
+ --text:#44363A;
+ --muted:#806F73;
+}
+body{background:var(--cream);color:var(--text)}
+header,footer{
+ background:linear-gradient(135deg,#75434F,#965D69 58%,#A96D78);
+ border-color:#D7B77B;
+}
+header{position:relative;overflow:hidden}
+header:after{
+ content:"🍉   ✦   انار   ✦   🍉";
+ display:block;margin:10px auto 0;color:#FFF1E9;
+ font-size:17px;letter-spacing:2px;opacity:.92
+}
+nav{
+ background:rgba(125,69,82,.98);
+ border-bottom:1px solid rgba(226,199,151,.75)
+}
+nav a{border-color:rgba(255,239,222,.48)}
+nav a:hover,nav a:focus{background:#E4C98F;color:#68404A}
+.hero{
+ background:
+ linear-gradient(115deg,rgba(91,43,55,.88),rgba(160,94,108,.78)),
+ url('https://www.ghabeshgh.ir/data/0002/20/15493874477344.jpg') center/cover no-repeat;
+ border-color:#D7B77B
+}
+.hero a{background:#E4C98F;color:#68404A}
+.section-title{color:#89515D;border-right-color:#C7A66A}
+.card{
+ background:#FFFCFB;border-color:#EADCDD;border-bottom-color:#C7A66A;
+ box-shadow:0 7px 22px rgba(104,64,74,.07)
+}
+.card h3,.card .news-title{color:#89515D}
+.about{
+ background:linear-gradient(135deg,#F7EEEE,#F0E3E5);
+ border-color:#E7D4D7
+}
+.quick-access a{color:#75434F;border-color:#EADCDD}
+.quick-icon{background:#F4E6E7;color:#89515D}
+.daily-verse{
+ background:linear-gradient(120deg,#F7EDEE,#FFFCF8);
+ border-color:#DEC5C8;color:#654650
+}
+.daily-verse .verse{color:#75434F}
+.memorial-quote{
+ background:linear-gradient(135deg,#75434F,#A66A76);
+ border-color:#D7B77B
+}
+.memorial-quote span{background:#E4C98F}
+footer a{color:#F5DDAA!important}
+#donations .card,#shohada .card,#events .card,#gallery .card{border-bottom-color:#C7A66A}
+@media(max-width:600px){
+ header:after{font-size:15px;letter-spacing:1px}
+}
 </style>
 </head>
 
