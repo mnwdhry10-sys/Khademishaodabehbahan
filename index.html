@@ -959,6 +959,7 @@ html:after{
 <nav>
 <a href="#home">صفحه اصلی</a>
 <a href="#news">آخرین اخبار</a>
+<a href="#hafez">فال حافظ</a>
 <a href="#participation">مشارکت در برگزاری مراسم‌ها</a>
 <a href="#shohada">معرفی شهدا</a>
 <a href="#events">مناسبت‌ها</a>
@@ -1009,6 +1010,22 @@ html:after{
 <h2 class="section-title">آخرین اخبار و اطلاعیه‌ها</h2>
 <div class="cards"></div>
 </section>
+
+<section id="hafez">
+<h2 class="section-title">فال حافظ</h2>
+<div class="card" style="text-align:center;max-width:780px;margin:0 auto;border:2px solid #D8B66D;background:linear-gradient(145deg,#fffdf8,#f8eeee)">
+<div style="font-size:34px;margin-bottom:4px" aria-hidden="true">📜</div>
+<h3 style="color:#7B1734">نیتی در دل کن و فال بگیر</h3>
+<p>چند لحظه آرام باش، نیت کن و دکمه زیر را بزن تا یک غزل از حافظ همراه با برداشتی کوتاه برای تأمل نمایش داده شود.</p>
+<button type="button" id="hafez-draw" style="background:#7B1734;color:#fff;border:2px solid #D8B66D;border-radius:10px;padding:12px 28px;font:inherit;font-weight:bold;cursor:pointer">🍃 گرفتن فال حافظ</button>
+<div id="hafez-result" aria-live="polite" style="display:none;margin-top:22px;text-align:right">
+<div style="border-top:1px solid #D8B66D;padding-top:16px">
+<h3 id="hafez-title" style="text-align:center;color:#7B1734"></h3>
+<p id="hafez-poem" style="white-space:pre-line;text-align:center;font-size:18px;line-height:2.4;color:#4b2732"></p>
+<h4 style="color:#7B1734;margin-bottom:5px">تعبیر فال</h4>
+<p id="hafez-meaning" style="line-height:2.2;margin-top:0"></p>
+<p style="font-size:12px;color:#78686b;border-top:1px dashed #D8B66D;padding-top:10px">این فال برداشتی ادبی و سنتی برای سرگرمی و تأمل است و پیش‌بینی قطعی آینده یا مبنای تصمیم‌های مهم زندگی نیست.</p>
+</div></div></div></section>
 
 <section id="participation">
 <h2 class="section-title">مشارکت در برگزاری مراسم‌ها</h2>
@@ -1511,6 +1528,32 @@ html:after{
   finally{btn.disabled=false;}
  });
  loadApproved();
+})();
+</script>
+
+<script>
+(function(){
+ const button=document.getElementById('hafez-draw'),result=document.getElementById('hafez-result');
+ if(!button||!result)return;
+ const fortunes=[
+ {title:'غزل عشق و شکیبایی',poem:'الا یا ایها الساقی ادر کأسا و ناولها\nکه عشق آسان نمود اول ولی افتاد مشکل‌ها',meaning:'مسیرهای ارزشمند گاهی دشواری دارند. با صبر، تلاش و واقع‌بینی پیش برو و از سختی‌های آغاز راه ناامید نشو.'},
+ {title:'غزل امید و گشایش',poem:'یوسف گمگشته بازآید به کنعان غم مخور\nکلبه احزان شود روزی گلستان غم مخور',meaning:'این بیت یادآور امیدواری در روزهای دشوار است. مشکلات همیشگی نیستند؛ امیدت را حفظ کن و برای بهتر شدن شرایط قدم‌های کوچک و سنجیده بردار.'},
+ {title:'غزل راز آفرینش',poem:'دوش دیدم که ملائک در میخانه زدند\nگل آدم بسرشتند و به پیمانه زدند',meaning:'این بیت به شگفتی آفرینش و رازهای زندگی اشاره دارد. با فروتنی به خود و دیگران نگاه کن و ذهنی پرسشگر داشته باش.'},
+ {title:'غزل توکل و آرامش',poem:'سحر با باد می‌گفتم حدیث آرزومندی\nخطاب آمد که واثق شو به الطاف خداوندی',meaning:'این فال یادآور توکل همراه با آرامش است. آرزوهایت را دنبال کن؛ امید، تلاش و اعتماد را کنار هم نگه دار.'},
+ {title:'غزل شناخت راه',poem:'صلاح کار کجا و من خراب کجا\nببین تفاوت ره کز کجاست تا به کجا',meaning:'این بیت دعوتی به خودشناسی و بازنگری در مسیر است. اگر میان خواسته و عملکردت فاصله‌ای می‌بینی، آن را بشناس و برای اصلاح مسیر برنامه‌ای عملی بچین.'},
+ {title:'غزل عشق و پاک‌دلی',poem:'منم که شهره شهرم به عشق ورزیدن\nمنم که دیده نیالوده‌ام به بد دیدن',meaning:'پیام این بیت، مهربانی و خوش‌نگری است. در برخورد با دیگران انصاف و نیت خوب را فراموش نکن و با خرد و دقت رفتار کن.'},
+ {title:'غزل شور زندگی',poem:'در ازل پرتو حسنت ز تجلی دم زد\nعشق پیدا شد و آتش به همه عالم زد',meaning:'این بیت از نیروی عشق و زیبایی سخن می‌گوید. به چیزهایی که به زندگی‌ات معنا می‌دهند توجه کن و انرژی‌ات را صرف آموختن و کارهای نیک کن.'}
+ ];
+ let previous=-1;
+ button.addEventListener('click',function(){
+  let index=Math.floor(Math.random()*fortunes.length);
+  if(fortunes.length>1&&index===previous)index=(index+1)%fortunes.length;
+  previous=index;const f=fortunes[index];
+  document.getElementById('hafez-title').textContent=f.title;
+  document.getElementById('hafez-poem').textContent=f.poem;
+  document.getElementById('hafez-meaning').textContent=f.meaning;
+  result.style.display='block';button.textContent='🍃 گرفتن فال دوباره';
+ });
 })();
 </script>
 
