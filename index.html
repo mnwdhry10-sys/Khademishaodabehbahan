@@ -867,6 +867,76 @@ nav a:hover,nav a:focus{background:#E4D4B8;color:#70565C}
 .memorial-quote span{background:#E4D4B8}
 footer a{color:#F5E8CF!important}
 #donations .card,#shohada .card,#events .card,#gallery .card{border-bottom-color:#D0B989}
+
+/* تم یلدایی نهایی: زرشکی پررنگ با قاب انار و هندوانه دور صفحه */
+:root{
+ --primary:#7B1734;
+ --primary-light:#98264A;
+ --gold:#D8B66D;
+ --cream:#FFF9F5;
+ --cream-deep:#F7E9E8;
+ --text:#382A2E;
+}
+body{background:var(--cream);color:var(--text);position:relative}
+header,footer{
+ background:linear-gradient(135deg,#68112B,#861A3A 55%,#A3294F);
+ border-color:var(--gold)
+}
+nav{background:#761631;border-bottom:2px solid var(--gold)}
+nav a{border-color:rgba(239,211,157,.8)}
+nav a:hover,nav a:focus{background:#E3C47F;color:#68112B}
+.hero{
+ background:linear-gradient(115deg,rgba(83,8,31,.90),rgba(139,25,61,.82)),url('https://www.ghabeshgh.ir/data/0002/20/15493874477344.jpg') center/cover no-repeat;
+ border-color:var(--gold)
+}
+.hero a{background:#E3C47F;color:#68112B}
+.section-title{color:#7B1734;border-right-color:#D8B66D}
+.card{background:#FFFEFC;border-color:#EADBDD;border-bottom-color:#C99B58}
+.card h3,.card .news-title{color:#7B1734}
+.about{background:linear-gradient(135deg,#F8EDEE,#F2E2E5);border-color:#E5CDD2}
+.quick-access a{color:#7B1734;border-color:#EADBDD}
+.quick-icon{background:#F5E3E7;color:#98264A}
+.daily-verse{background:linear-gradient(120deg,#F7E9E8,#FFFCF8);border-color:#DCC3B9;color:#56363F}
+.daily-verse .verse{color:#7B1734}
+.memorial-quote{background:linear-gradient(135deg,#68112B,#98264A);border-color:#D8B66D}
+.memorial-quote span{background:#E3C47F}
+footer a{color:#F5DDAA!important}
+#donations .card,#shohada .card,#events .card,#gallery .card{border-bottom-color:#C99B58}
+
+/* قاب تزئینی ثابت دور تمام صفحه */
+body:before{
+ content:"";
+ position:fixed;
+ inset:7px;
+ z-index:9998;
+ pointer-events:none;
+ border:5px double #D8B66D;
+ outline:2px solid rgba(123,23,52,.9);
+ outline-offset:-11px;
+ border-radius:17px;
+ box-shadow:inset 0 0 0 3px rgba(123,23,52,.22),0 0 0 2px rgba(123,23,52,.18)
+}
+body:after{
+ content:"🍉  ✦  انار  ✦  🍉";
+ position:fixed;
+ z-index:9999;
+ pointer-events:none;
+ left:50%;
+ bottom:10px;
+ transform:translateX(-50%);
+ padding:2px 15px;
+ border:1px solid #D8B66D;
+ border-radius:999px;
+ background:rgba(104,17,43,.96);
+ color:#FFF8EE;
+ font-size:14px;
+ line-height:1.8;
+ box-shadow:0 2px 10px rgba(70,10,28,.2)
+}
+@media(max-width:600px){
+ body:before{inset:4px;border-width:3px;outline-offset:-8px;border-radius:12px}
+ body:after{font-size:12px;bottom:6px;padding:1px 10px}
+}
 </style>
 </head>
 
