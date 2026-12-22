@@ -1294,12 +1294,17 @@ body:before{
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[ch]));
-  function renderItems(container, items, position) {
+  .gallery-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.gallery-photo-grid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid #D8B66D;background:#f7eeee}@media(max-width:600px){.gallery-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}}\n  function renderItems(container, items, position) {
     if (!items.length) return;
     const html = items.map(item => {
-      const image = item.image_url
-        ? '<img src="' + escapeHTML(item.image_url) + '" alt="' + escapeHTML(item.title) + '" loading="lazy" style="width:100%;height:auto;border-radius:10px;margin:10px 0">'
-        : '';
+      let image = '';
+      if(item.image_url){
+        let galleryImages=null;
+        if(kind==='gallery'){try{const parsed=JSON.parse(item.image_url);if(Array.isArray(parsed))galleryImages=parsed.filter(url=>typeof url==='string'&&/^https?:\\/\\//i.test(url)).slice(0,6);}catch(_){}}
+        image = galleryImages
+          ? '<div class="gallery-photo-grid" aria-label="تصاویر گزارش تصویری">'+galleryImages.map((url,index)=>'<img src="'+escapeHTML(url)+'" alt="'+escapeHTML(item.title)+' - تصویر '+(index+1)+'" loading="lazy">').join('')+'</div>'
+          : '<img src="' + escapeHTML(item.image_url) + '" alt="' + escapeHTML(item.title) + '" loading="lazy" style="width:100%;height:auto;border-radius:10px;margin:10px 0">';
+      }
       const details = [
         item.event_date ? '<p><strong>زمان:</strong> ' + escapeHTML(item.event_date) + '</p>' : '',
         item.location ? '<p><strong>مکان:</strong> ' + escapeHTML(item.location) + '</p>' : '',
