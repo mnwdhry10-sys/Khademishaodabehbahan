@@ -1127,7 +1127,7 @@ footer a{color:#f0d58f!important}
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[ch]));
-    function renderItems(container, items, position) {
+    function renderItems(container, items, position, kind) {
     if (!items.length) return;
     const html = items.map(item => {
       let image = '';
@@ -1167,7 +1167,7 @@ footer a{color:#f0d58f!important}
     const visibleItems = kind === 'news'
       ? data.filter(item => !String(item.title || '').includes('مساعدت در برپایی خیمه عزای مادر سادات'))
       : data;
-    renderItems(container, visibleItems, kind === 'news' ? 'afterbegin' : 'beforeend');
+    renderItems(container, visibleItems, kind === 'news' ? 'afterbegin' : 'beforeend', kind);
   }
   async function showDonations() {
     const section = document.getElementById('donations');
@@ -1181,7 +1181,7 @@ footer a{color:#f0d58f!important}
     }
     const container = section.querySelector('.cards') || section;
     container.innerHTML = '';
-    if (data && data.length) renderItems(container, data, 'beforeend');
+    if (data && data.length) renderItems(container, data, 'beforeend', 'donation');
   }
   // جست‌وجوی زنده در میان شهدای منتشرشده در پنل مدیریت
   (async function initMartyrSearch(){
@@ -1215,7 +1215,7 @@ footer a{color:#f0d58f!important}
       });
       if(!matches.length){status.textContent='شهیدی با این نام در فهرست منتشرشده پیدا نشد.';return;}
       status.textContent=matches.length.toLocaleString('fa-IR')+' شهید پیدا شد.';
-      renderItems(results,matches,'beforeend');
+      renderItems(results,matches,'beforeend','shohada');
     });
   })();
   show('news', 'news');
