@@ -1155,6 +1155,19 @@ footer a{color:#f0d58f!important}
     const { data, error } = await db.from('site_content')
       .select('*').eq('kind', kind).eq('published', true)
       .order('created_at', { ascending: false }).limit(50);
+    if (kind === 'gallery' && (error || !data || !data.length)) {
+      let notice = section.querySelector('.gallery-load-status');
+      if (!notice) {
+        notice = document.createElement('p');
+        notice.className = 'gallery-load-status';
+        notice.style.cssText = 'text-align:center;padding:12px;margin:12px 0;border:1px solid #d5c7a2;border-radius:10px';
+        section.appendChild(notice);
+      }
+      notice.textContent = error
+        ? 'دریافت گزارش‌های تصویری با خطا روبه‌رو شد: ' + (error.message || 'خطای نامشخص')
+        : 'در حال حاضر گزارشی برای نمایش در این بخش دریافت نشد.';
+      return;
+    }
     if (error || !data || !data.length) return;
     let container = kind === 'shohada'
       ? document.getElementById('shohada-list')
