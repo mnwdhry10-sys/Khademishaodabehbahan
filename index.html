@@ -1133,7 +1133,7 @@ footer a{color:#f0d58f!important}
       let image = '';
       if(item.image_url){
         let galleryImages=null;
-        if(kind==='gallery'){try{const parsed=JSON.parse(item.image_url);if(Array.isArray(parsed))galleryImages=parsed.filter(url=>typeof url==='string'&&/^https?:\\/\\//i.test(url)).slice(0,6);}catch(_){}}
+        if(kind==='gallery'){try{const parsed=JSON.parse(item.image_url);if(Array.isArray(parsed))galleryImages=parsed.filter(url=>typeof url==='string'&&/^https?:\/\//i.test(url)).slice(0,6);}catch(_){}}
         image = galleryImages
           ? '<div class="gallery-photo-grid" aria-label="تصاویر گزارش تصویری">'+galleryImages.map((url,index)=>'<img src="'+escapeHTML(url)+'" alt="'+escapeHTML(item.title)+' - تصویر '+(index+1)+'" loading="lazy">').join('')+'</div>'
           : '<img src="' + escapeHTML(item.image_url) + '" alt="' + escapeHTML(item.title) + '" loading="lazy" style="width:100%;height:auto;border-radius:10px;margin:10px 0">';
