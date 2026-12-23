@@ -784,7 +784,7 @@ footer a{color:#f0d58f!important}
 }
 
 
-</style>
+\n.gallery-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.gallery-photo-grid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid #c6a45a;background:#f7f7f7}@media(max-width:600px){.gallery-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}}\n</style>
 </head>
 
 <body>
@@ -1127,7 +1127,7 @@ footer a{color:#f0d58f!important}
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[ch]));
-  .gallery-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.gallery-photo-grid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid #D8B66D;background:#f7eeee}@media(max-width:600px){.gallery-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}}\n  function renderItems(container, items, position) {
+    function renderItems(container, items, position) {
     if (!items.length) return;
     const html = items.map(item => {
       let image = '';
