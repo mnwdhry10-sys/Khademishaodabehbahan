@@ -1,0 +1,2 @@
+[functions.eitaa-publish]
+verify_jwt = false
