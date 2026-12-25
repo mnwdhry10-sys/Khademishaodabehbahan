@@ -846,10 +846,15 @@ footer{
 </style>
 
 <style>
-/* نمایش انتخابی بخش‌های سایت؛ اخبار در صفحه آغازین باقی می‌ماند */
+/* بخش‌های محتوایی فقط پس از انتخاب کاربر نمایش داده می‌شوند */
 main#site-content > section{display:none}
-main#site-content > section#news{display:block}
 main#site-content > section.section-active{display:block}
+.clock-wrap{display:flex;justify-content:center;padding:18px 14px 4px;background:var(--cream)}
+#live-clock{margin:0 auto!important;max-width:100%;background:linear-gradient(135deg,#252527,#4a1720)!important;color:#fff;border:2px solid var(--gold)!important;box-shadow:0 7px 22px rgba(0,0,0,.12)}
+.quick-access{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:12px auto 24px}
+.quick-access a{min-height:112px;justify-content:center;flex-direction:column;text-align:center;font-size:18px;padding:20px;border:2px solid var(--gold);border-radius:16px;background:linear-gradient(145deg,#fffdfa,#f0e9dc);box-shadow:0 8px 22px rgba(32,25,23,.09)}
+.quick-icon{width:54px;height:54px;flex-basis:54px;font-size:28px}
+@media(max-width:700px){.quick-access{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.quick-access a{min-height:105px;font-size:16px;padding:14px}}
 </style>
 </head>
 
@@ -866,7 +871,7 @@ main#site-content > section.section-active{display:block}
 
 <nav>
 <a href="#home">صفحه اصلی</a>
-<a href="#news">آخرین اخبار</a><a href="#participation">مشارکت در برگزاری مراسم‌ها</a>
+<a href="#participation">مشارکت در برگزاری مراسم‌ها</a>
 <a href="#shohada">معرفی شهدا</a>
 <a href="#events">مناسبت‌ها</a>
 <a href="#gallery">گزارش تصویری</a>
@@ -884,19 +889,21 @@ main#site-content > section.section-active{display:block}
 رسانه‌ای برای انعکاس اخبار، فعالیت‌های فرهنگی،
 برنامه‌های مذهبی و زنده نگه داشتن یاد و نام شهدا
 </p>
-<div id="live-clock" aria-label="ساعت، تاریخ و شمارش معکوس مراسم" style="display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;margin:22px auto 0;padding:12px 20px;border:1px solid #d4af37;border-radius:12px;background:rgba(50,8,15,.45);min-width:220px">
+
+<br>
+
+</section>
+
+<div class="clock-wrap"><div id="live-clock" aria-label="ساعت، تاریخ و شمارش معکوس مراسم" style="display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;margin:22px auto 0;padding:12px 20px;border:1px solid #d4af37;border-radius:12px;background:rgba(50,8,15,.45);min-width:220px">
 <div>
 <div id="clock-time" style="font-size:34px;font-weight:bold;direction:ltr;font-variant-numeric:tabular-nums">--:--:--</div>
 <div id="clock-date" dir="rtl" style="font-size:15px;color:#f5e7d5;text-align:center;direction:rtl;width:100%">در حال بارگذاری تاریخ...</div>
 </div>
 <div id="event-countdown" style="font-size:12px;line-height:1.8;color:#f5e7d5;border-right:1px solid #d4af37;padding-right:12px;max-width:125px">در حال محاسبه...</div>
-</div>
-<br>
-<a href="#news">مشاهده آخرین اخبار</a>
-</section>
+</div></div>
+
 
 <div class="quick-access" aria-label="دسترسی سریع">
-  <a href="#news"><span class="quick-icon" aria-hidden="true">📰</span><span>اخبار و اطلاعیه‌ها</span></a>
   <a href="#shohada"><span class="quick-icon" aria-hidden="true">🌹</span><span>معرفی شهدا</span></a>
   <a href="#events"><span class="quick-icon" aria-hidden="true">🕌</span><span>مراسم و مناسبت‌ها</span></a>
   <a href="#gallery"><span class="quick-icon" aria-hidden="true">📷</span><span>گزارش تصویری</span></a>
@@ -912,10 +919,7 @@ main#site-content > section.section-active{display:block}
 
 <main class="container" id="site-content">
 
-<section id="news">
-<h2 class="section-title">آخرین اخبار و اطلاعیه‌ها</h2>
-<div class="cards"></div>
-</section>
+
 
 
 
@@ -1467,17 +1471,19 @@ main#site-content > section.section-active{display:block}
   if(!link)return;
   const id=decodeURIComponent(link.getAttribute('href').slice(1));
   if(id==='home'){
-   event.preventDefault();showSection('news',true);
-   window.scrollTo({top:0,behavior:'smooth'});return;
+   event.preventDefault();
+   sections.forEach(section=>{section.classList.remove('section-active');section.setAttribute('aria-hidden','true');});
+   history.pushState(null,'','#home');window.scrollTo({top:0,behavior:'smooth'});return;
   }
   if(showSection(id,true))event.preventDefault();
  });
  window.addEventListener('popstate',function(){
   const id=location.hash.slice(1);
-  showSection(sections.some(section=>section.id===id)?id:'news',false);
+  if(sections.some(section=>section.id===id))showSection(id,false);else{sections.forEach(section=>{section.classList.remove('section-active');section.setAttribute('aria-hidden','true');});}
  });
  const initial=location.hash.slice(1);
- showSection(sections.some(section=>section.id===initial)?initial:'news',false);
+ if(sections.some(section=>section.id===initial))showSection(initial,false);
+ else sections.forEach(section=>section.setAttribute('aria-hidden','true'));
 })();
 </script>
 </body>
