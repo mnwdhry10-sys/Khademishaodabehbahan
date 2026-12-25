@@ -844,6 +844,13 @@ footer{
 }
 
 </style>
+
+<style>
+/* نمایش انتخابی بخش‌های سایت؛ اخبار در صفحه آغازین باقی می‌ماند */
+main#site-content > section{display:none}
+main#site-content > section#news{display:block}
+main#site-content > section.section-active{display:block}
+</style>
 </head>
 
 <body>
@@ -903,7 +910,7 @@ footer{
  <span aria-hidden="true"></span>
 </div>
 
-<main class="container">
+<main class="container" id="site-content">
 
 <section id="news">
 <h2 class="section-title">آخرین اخبار و اطلاعیه‌ها</h2>
@@ -1436,5 +1443,42 @@ footer{
 
 
 
+
+<script>
+/* نمایش هر بخش فقط پس از انتخاب کاربر از منو یا دسترسی سریع */
+(function(){
+ const main=document.getElementById('site-content');
+ if(!main)return;
+ const sections=Array.from(main.querySelectorAll(':scope > section[id]'));
+ function showSection(id,updateHash){
+  const target=sections.find(section=>section.id===id);
+  if(!target)return false;
+  sections.forEach(section=>{
+   const active=section===target;
+   section.classList.toggle('section-active',active);
+   section.setAttribute('aria-hidden',active?'false':'true');
+  });
+  if(updateHash && location.hash!=='#'+id) history.pushState(null,'','#'+id);
+  target.scrollIntoView({behavior:'smooth',block:'start'});
+  return true;
+ }
+ document.addEventListener('click',function(event){
+  const link=event.target.closest('a[href^="#"]');
+  if(!link)return;
+  const id=decodeURIComponent(link.getAttribute('href').slice(1));
+  if(id==='home'){
+   event.preventDefault();showSection('news',true);
+   window.scrollTo({top:0,behavior:'smooth'});return;
+  }
+  if(showSection(id,true))event.preventDefault();
+ });
+ window.addEventListener('popstate',function(){
+  const id=location.hash.slice(1);
+  showSection(sections.some(section=>section.id===id)?id:'news',false);
+ });
+ const initial=location.hash.slice(1);
+ showSection(sections.some(section=>section.id===initial)?initial:'news',false);
+})();
+</script>
 </body>
 </html>
