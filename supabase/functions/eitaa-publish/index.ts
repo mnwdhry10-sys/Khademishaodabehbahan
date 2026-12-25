@@ -33,7 +33,7 @@ function plain(value: unknown): string {
 
 function makeMessage(table: string, row: Record<string, unknown>): string {
   const title = plain(row.title) || "اطلاعیه جدید";
-  const body = plain(row.body);
+  const body = plain(row.body ?? row.story ?? row.description);
   const lines = [
     "🌹 کمیته خادم‌الشهداء شهرستان بهبهان",
     "",
@@ -43,7 +43,7 @@ function makeMessage(table: string, row: Record<string, unknown>): string {
   if (body) lines.push("", body);
   if (row.event_date) lines.push("", `📅 زمان: ${plain(row.event_date)}`);
   if (row.location) lines.push(`📍 مکان: ${plain(row.location)}`);
-  if (row.organizer) lines.push(`🔹 برگزارکننده: ${plain(row.organizer)}`);
+  if (row.organizer) lines.push(`🔹 برگزارکننده: ${plain(row.organizer)}`);\n  if (row.sender_name) lines.push(`👤 ارسال‌کننده: ${plain(row.sender_name)}`);\n  if (Array.isArray(row.needs) && row.needs.length) lines.push("", "🤝 موارد موردنیاز:", ...row.needs.slice(0, 12).map((item) => `• ${plain(item)}`));\n  if (row.cash_enabled === true) lines.push("💳 امکان مشارکت نقدی فعال است.");
 
   const imageValue = row.image_url;
   if (imageValue) {
@@ -106,11 +106,11 @@ Deno.serve(async (req) => {
     const payload = await req.json() as WebhookPayload;
     const table = payload.table;
     const row = payload.record;
-    if (payload.schema !== "public" || !row || !["site_content", "site_banners"].includes(String(table))) {
+    if (payload.schema !== "public" || !row || !["site_content", "site_banners", "community_stories", "participation_campaigns"].includes(String(table))) {
       return Response.json({ ok: true, skipped: "unsupported table" }, { headers: corsHeaders });
     }
 
-    const isApproved = table === "site_content" ? row.published === true : row.active === true;
+    const isApproved = table === "site_content" ? row.published === true\n      : table === "site_banners" || table === "participation_campaigns" ? row.active === true\n      : row.status === "approved";
     if (!isApproved || !row.id) {
       return Response.json({ ok: true, skipped: "not approved" }, { headers: corsHeaders });
     }
