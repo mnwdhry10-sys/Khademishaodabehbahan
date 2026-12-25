@@ -843,6 +843,40 @@ footer{
  border-top:4px solid #C6A052!important;
 }
 
+
+/* خوانایی و زیبایی نوشته‌های کادرهای دسترسی سریع */
+.quick-access a{
+  font-family:"Vazirmatn","IRANSans",Tahoma,sans-serif!important;
+  text-align:center;
+  gap:12px;
+}
+.quick-access a>span:not(.quick-icon){
+  display:block;
+  color:#FFF8E9!important;
+  font-size:19px!important;
+  font-weight:800!important;
+  line-height:1.9!important;
+  letter-spacing:0!important;
+  text-shadow:0 2px 5px rgba(0,0,0,.65);
+}
+.quick-access .quick-icon{
+  font-size:32px!important;
+  width:58px!important;
+  height:58px!important;
+  flex-basis:58px!important;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:16px;
+  text-shadow:0 2px 5px rgba(0,0,0,.25);
+}
+@media(max-width:700px){
+  .quick-access a>span:not(.quick-icon){
+    font-size:17px!important;
+    line-height:1.85!important;
+  }
+}
+
 </style>
 
 <style>
