@@ -985,6 +985,45 @@ main#site-content > section.section-active{display:block}
  body:not(:has(#site-content > section.section-active)) .quick-access{gap:5px;margin-top:5px}
  body:not(:has(#site-content > section.section-active)) .quick-icon{width:25px;height:25px;flex-basis:25px;font-size:16px}
 }
+
+/* اصلاح هم‌پوشانی دکمه‌های صفحه اصلی در موبایل */
+@media (max-width:700px){
+ body:not(:has(#site-content > section.section-active)) .quick-access{
+  box-sizing:border-box;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:repeat(3,minmax(0,1fr));
+  align-content:stretch;
+  justify-items:stretch;
+  gap:8px;
+ }
+ body:not(:has(#site-content > section.section-active)) .quick-access a{
+  box-sizing:border-box;
+  width:100%;
+  height:auto!important;
+  min-width:0;
+  min-height:0!important;
+  margin:0!important;
+  padding:6px 4px!important;
+  overflow:hidden;
+  line-height:1.3!important;
+ }
+ body:not(:has(#site-content > section.section-active)) .quick-access a>span:not(.quick-icon){
+  display:block;
+  max-width:100%;
+  font-size:clamp(10px,2.9vw,12px)!important;
+  line-height:1.35!important;
+  overflow-wrap:anywhere;
+  word-break:normal;
+ }
+ body:not(:has(#site-content > section.section-active)) .quick-access .quick-icon{
+  width:28px!important;
+  height:28px!important;
+  min-width:28px;
+  flex:0 0 28px!important;
+  font-size:17px!important;
+ }
+}
 </style>
 
 </head>
